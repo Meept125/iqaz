@@ -1,9 +1,9 @@
 const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 
-function signUserToken(user) {
+function signUserToken(user, ttl = env.jwtAccessTtl) {
   return jwt.sign({ sub: user.id, role: user.role, type: 'USER' }, env.jwtAccessSecret, {
-    expiresIn: env.jwtAccessTtl,
+    expiresIn: ttl,
   });
 }
 
@@ -12,11 +12,11 @@ function verifyUserToken(token) {
 }
 
 /** Child-scoped token, issued after a parent selects a Child Profile (UC-01). */
-function signChildToken({ childId, parentUserId }) {
+function signChildToken({ childId, parentUserId }, ttl = env.childTokenTtl) {
   return jwt.sign(
     { sub: childId, parentUserId, type: 'CHILD_CONTEXT', role: 'CHILD_CONTEXT' },
     env.childTokenSecret,
-    { expiresIn: env.childTokenTtl }
+    { expiresIn: ttl }
   );
 }
 

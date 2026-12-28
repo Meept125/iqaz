@@ -11,7 +11,7 @@ const ROLES = [
 ];
 
 export default function RegisterPage() {
-  const { register } = useAuth();
+  const { register, isGuest } = useAuth();
   const navigate = useNavigate();
   const [role, setRole] = useState('STUDENT');
   const [email, setEmail] = useState('');
@@ -45,6 +45,7 @@ export default function RegisterPage() {
   return (
     <AuthLayout>
         <h1>Tạo tài khoản</h1>
+        {isGuest && role === 'STUDENT' && <p className="muted mt-0">Điểm và bài bé đã học trên máy này được giữ nguyên.</p>}
         <div className="field">
           <span className="label">Bạn là</span>
           <div className="flex-col gap-8">

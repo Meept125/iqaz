@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Pic from '../components/Pic.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
@@ -8,7 +8,7 @@ import ChildTopbar from '../components/ChildTopbar.jsx';
 const AVATARS = ['🦊', '🐼', '🐰', '🐯', '🐸', '🦁', '🐨', '🐵'];
 
 export default function ProfilePage() {
-  const { childToken, child, setChild, clearChild, logout } = useAuth();
+  const { childToken, child, setChild, clearChild, logout, isGuest } = useAuth();
   const navigate = useNavigate();
   const [nickname, setNickname] = useState(child?.nickname || '');
   const [avatar, setAvatar] = useState(child?.avatar || AVATARS[0]);
@@ -104,6 +104,7 @@ export default function ProfilePage() {
             <label className="label">Biệt danh</label>
             <input className="input" value={nickname} onChange={(e) => setNickname(e.target.value)} required />
           </div>
+          {!isGuest && (<>
           <div className="field">
             <label className="label">Email</label>
             <input className="input" value={account?.email || 'Chưa có'} disabled />
@@ -112,6 +113,7 @@ export default function ProfilePage() {
             <label className="label">Số điện thoại</label>
             <input className="input" value={account?.phone || 'Chưa có'} disabled />
           </div>
+          </>)}
           {profileErr && <div className="error-text mb-8">{profileErr}</div>}
           {profileMsg && <div className="notice good mb-16">{profileMsg}</div>}
           <button className="btn btn-primary" disabled={savingProfile} type="submit">
@@ -119,6 +121,16 @@ export default function ProfilePage() {
           </button>
         </form>
 
+        {isGuest ? (
+          <div className="card">
+            <h3>Lưu tiến độ của bé</h3>
+            <p className="mt-0">Bé đang học không cần tài khoản, điểm chỉ lưu trên thiết bị này. Tạo tài khoản để học tiếp trên máy khác.</p>
+            <div className="flex gap-12" style={{ flexWrap: 'wrap' }}>
+              <Link to="/register" className="btn btn-primary">Tạo tài khoản</Link>
+              <Link to="/login" className="btn btn-outline">Đăng nhập</Link>
+            </div>
+          </div>
+        ) : (<>
         <form onSubmit={changePassword} className="card mb-24">
           <h3 className="mt-0">Đổi mật khẩu</h3>
           <div className="field">
@@ -144,6 +156,7 @@ export default function ProfilePage() {
           <button className="btn btn-outline" onClick={switchProfile}>Đổi hồ sơ khác</button>
           <button className="btn btn-ghost" onClick={logout}>Đăng xuất</button>
         </div>
+        </>)}
       </div>
     </div>
   );

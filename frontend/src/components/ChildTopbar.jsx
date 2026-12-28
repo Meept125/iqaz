@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 import { BookOpen, Brain, Compass, Flame, Gamepad2, GraduationCap, Sparkles } from 'lucide-react';
+import { useAuth } from '../context/AuthContext.jsx';
 import Pic from './Pic.jsx';
 
 const NAV = [
@@ -11,6 +12,7 @@ const NAV = [
 ];
 
 export default function ChildTopbar({ child }) {
+  const { isGuest } = useAuth();
   const streak = child?.currentStreak ?? 0;
   const xp = child?.totalXp ?? 0;
   return (
@@ -35,6 +37,7 @@ export default function ChildTopbar({ child }) {
           <span className="stat-mini xp" title={`${xp} điểm kinh nghiệm`}>
             <Sparkles size={20} aria-hidden="true" /> {xp}<span className="sr-only"> điểm kinh nghiệm</span>
           </span>
+          {isGuest && <Link to="/login" className="btn btn-outline btn-sm guest-login">Đăng nhập</Link>}
           <NavLink to="/profile" className={({ isActive }) => `profile-pill${isActive ? ' active' : ''}`}>
             <span className="avatar"><Pic char={child?.avatar} size={30} /></span>
             <span className="profile-text">

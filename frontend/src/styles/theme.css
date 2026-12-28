@@ -346,6 +346,7 @@ table.admin-table tr:last-child td { border-bottom: 0; }
   .page-header-inner { padding: 24px 16px 18px; min-height: 0; }
   .page-header p { font-size: 16px; }
   .page-header-pics { display: none; }
+  .topbar-side:has(.guest-login) .stat-mini { display: none; }
   .profile-text { display: none; }
   .profile-pill { padding: 3px; }
   .brand-name { font-size: 22px; }

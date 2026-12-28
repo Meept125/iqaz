@@ -21,6 +21,10 @@ async function request(path, { method = 'GET', token, body } = {}) {
   const text = await res.text();
   const data = text ? JSON.parse(text) : null;
   if (!res.ok) {
+    // Máy chủ đã xóa hồ sơ khách (vd vừa khởi động lại): vào lại từ đầu với hồ sơ mới.
+    if (res.status === 401 && token && path !== '/auth/me' && localStorage.getItem('iqaz.guest')) {
+      window.location.assign('/home');
+    }
     const err = data?.error || {};
     throw new ApiRequestError(res.status, err.code, err.message || 'Đã có lỗi xảy ra', err.details);
   }
@@ -46,7 +50,8 @@ async function uploadFile(path, { token, file, fieldName = 'image' } = {}) {
 
 export const api = {
   // ----- Auth -----
-  register: (payload) => request('/auth/register', { method: 'POST', body: payload }),
+  guest: () => request('/auth/guest', { method: 'POST' }),
+  register: (payload, guestToken) => request('/auth/register', { method: 'POST', body: payload, token: guestToken }),
   login: (payload) => request('/auth/login', { method: 'POST', body: payload }),
   me: (token) => request('/auth/me', { token }),
 

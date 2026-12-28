@@ -4,7 +4,7 @@ import AuthLayout from '../components/AuthLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, isGuest, startGuest } = useAuth();
   const navigate = useNavigate();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -23,6 +23,16 @@ export default function LoginPage() {
       setError(err.message);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function learnNow() {
+    setError('');
+    try {
+      if (!isGuest) await startGuest();
+      navigate('/home');
+    } catch (err) {
+      setError(err.message);
     }
   }
 
@@ -47,8 +57,9 @@ export default function LoginPage() {
         <p className="text-center mt-16 muted">
           Chưa có tài khoản? <Link to="/register">Đăng ký</Link>
         </p>
+        <button type="button" className="btn btn-outline btn-block" onClick={learnNow}>Học ngay, không cần đăng nhập</button>
         <div className="card-sm card-note small mt-24">
-          <strong>Dùng thử không cần đăng ký</strong><br />
+          <strong>Tài khoản dùng thử</strong><br />
           Phụ huynh: parent@iqazkids.dev / Parent@123<br />
           Giáo viên: teacher@iqazkids.dev / Teacher@123
         </div>

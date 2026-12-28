@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useState } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext.jsx';
 
@@ -34,10 +35,28 @@ function RequireUser({ children }) {
   return children;
 }
 
+// Chưa đăng nhập vẫn học được: tạo hồ sơ khách rồi vào thẳng trang bé đang mở.
+function GuestStart() {
+  const { startGuest } = useAuth();
+  const [error, setError] = useState('');
+  const start = useCallback(() => {
+    setError('');
+    startGuest().catch((err) => setError(err.message || 'Không kết nối được máy chủ'));
+  }, [startGuest]);
+  useEffect(start, [start]);
+  if (!error) return <div className="center-screen">Đang chuẩn bị bài học...</div>;
+  return (
+    <div className="center-screen flex-col gap-16">
+      <div>Chưa vào học được: {error}</div>
+      <button className="btn btn-primary" onClick={start}>Thử lại</button>
+    </div>
+  );
+}
+
 function RequireChild({ children }) {
-  const { userToken, childToken, loading } = useAuth();
+  const { userToken, childToken, loading, needsLogin } = useAuth();
   if (loading) return <div className="center-screen">Đang tải...</div>;
-  if (!userToken) return <Navigate to="/login" replace />;
+  if (!userToken) return needsLogin ? <Navigate to="/login" replace /> : <GuestStart />;
   if (!childToken) return <Navigate to="/children" replace />;
   return children;
 }
@@ -96,9 +115,9 @@ export default function App() {
 }
 
 function RootRedirect() {
-  const { userToken, user, childToken, loading } = useAuth();
+  const { userToken, user, childToken, loading, needsLogin } = useAuth();
   if (loading) return <div className="center-screen">Đang tải...</div>;
-  if (!userToken) return <Navigate to="/login" replace />;
+  if (!userToken) return <Navigate to={needsLogin ? '/login' : '/home'} replace />;
   if (user?.role === 'ADMIN' || user?.role === 'CONTENT_EDITOR') return <Navigate to="/admin" replace />;
   if (user?.role === 'TEACHER') return <Navigate to="/teacher" replace />;
   if (childToken) return <Navigate to="/home" replace />;

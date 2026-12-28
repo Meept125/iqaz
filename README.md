@@ -115,6 +115,8 @@ npm run dev                 # http://localhost:5173
 
 Mở `http://localhost:5173`, đăng nhập bằng tài khoản demo ở trên.
 
+- Không đăng nhập: mở trang là vào học ngay bằng hồ sơ khách riêng cho từng thiết bị. Đăng ký tài khoản
+  học sinh sau đó thì giữ nguyên tiến độ.
 - Vào bằng tài khoản `parent@...` → chọn hồ sơ trẻ → trải nghiệm Learning Map, làm bài, IQ Test,
   xem tiến độ, xem báo cáo phụ huynh (menu "Báo cáo phụ huynh").
 - Vào bằng tài khoản `admin@...` → vào thẳng trang Admin → "Quản lý nội dung" để tạo/publish

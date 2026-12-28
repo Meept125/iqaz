@@ -1,10 +1,10 @@
 const express = require('express');
 const { z } = require('zod');
 const rateLimit = require('express-rate-limit');
-const { get, run } = require('../db');
+const { get, run, transaction } = require('../db');
 const { id } = require('../utils/id');
 const { hashPassword, verifyPassword } = require('../utils/password');
-const { signUserToken, signChildToken } = require('../utils/jwt');
+const { signUserToken, signChildToken, verifyUserToken } = require('../utils/jwt');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 const { authUser } = require('../middleware/auth');
@@ -12,15 +12,55 @@ const { authUser } = require('../middleware/auth');
 const router = express.Router();
 
 // SEC-01: rate limit login to slow down credential stuffing.
+// Trên Render, lấy IP thật của người dùng do Cloudflare gắn vào, tránh việc mọi người dùng chung
+// một giới hạn vì cùng đi qua một proxy.
+const clientIp = (req) => (process.env.RENDER && req.get('cf-connecting-ip')) || req.ip;
+
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 20,
   standardHeaders: true,
   legacyHeaders: false,
-  // Trên Render, lấy IP thật của người dùng do Cloudflare gắn vào, tránh việc mọi người dùng chung
-  // một giới hạn đăng nhập vì cùng đi qua một proxy.
-  keyGenerator: (req) => (process.env.RENDER && req.get('cf-connecting-ip')) || req.ip,
+  keyGenerator: clientIp,
 });
+// Rộng hơn đăng nhập vì cả một lớp học có thể vào cùng lúc từ chung một mạng.
+const guestLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 120, standardHeaders: true, legacyHeaders: false, keyGenerator: clientIp });
+
+// Khách: tài khoản STUDENT chưa có email/số điện thoại nên không thể đăng nhập lại, chỉ dùng
+// được bằng token lưu trên thiết bị đó.
+const GUEST_TTL = '30d';
+
+function guestFromRequest(req) {
+  const [scheme, token] = (req.headers.authorization || '').split(' ');
+  if (scheme !== 'Bearer' || !token) return null;
+  try {
+    const user = get("SELECT * FROM users WHERE id = ? AND role = 'STUDENT' AND status = 'ACTIVE'", [verifyUserToken(token).sub]);
+    return user && !user.email && !user.phone ? user : null;
+  } catch {
+    return null;
+  }
+}
+
+// Học không cần đăng nhập: mỗi thiết bị nhận một hồ sơ riêng.
+router.post(
+  '/guest',
+  guestLimiter,
+  asyncHandler(async (req, res) => {
+    const userId = id('usr');
+    const childId = id('chd');
+    transaction(() => {
+      run("INSERT INTO users (id, password_hash, role) VALUES (?, '!guest', 'STUDENT')", [userId]);
+      run('INSERT INTO child_profiles (id, parent_user_id, nickname, grade, avatar) VALUES (?,?,?,?,?)', [childId, userId, 'Bé', 1, '🦊']);
+    });
+    const user = get('SELECT id, email, phone, role, status FROM users WHERE id = ?', [userId]);
+    res.status(201).json({
+      token: signUserToken(user, GUEST_TTL),
+      user,
+      childToken: signChildToken({ childId, parentUserId: userId }, GUEST_TTL),
+      child: get('SELECT * FROM child_profiles WHERE id = ?', [childId]),
+    });
+  })
+);
 
 // Role picker on the profile creation flow: Học sinh (STUDENT) / Thầy giáo (TEACHER) / Phụ huynh (PARENT).
 // ADMIN/CONTENT_EDITOR are not selectable via public registration (seeded/created separately).
@@ -53,8 +93,24 @@ router.post(
       throw ApiError.conflict('Số điện thoại đã được sử dụng');
     }
     const passwordHash = await hashPassword(data.password);
-    const userId = id('usr');
     const role = data.role || 'PARENT';
+
+    // Khách đăng ký thành học sinh: nâng cấp chính hồ sơ đang học để giữ nguyên tiến độ.
+    const guest = role === 'STUDENT' ? guestFromRequest(req) : null;
+    if (guest) {
+      run('UPDATE users SET email = ?, phone = ?, password_hash = ? WHERE id = ?', [data.email || null, data.phone || null, passwordHash, guest.id]);
+      const own = get('SELECT id FROM child_profiles WHERE parent_user_id = ? ORDER BY created_at ASC LIMIT 1', [guest.id]);
+      run('UPDATE child_profiles SET nickname = ?, grade = ? WHERE id = ?', [data.nickname, data.grade ?? null, own.id]);
+      const user = get('SELECT id, email, phone, role, status FROM users WHERE id = ?', [guest.id]);
+      return res.status(201).json({
+        token: signUserToken(user),
+        user,
+        childToken: signChildToken({ childId: own.id, parentUserId: guest.id }),
+        child: get('SELECT * FROM child_profiles WHERE id = ?', [own.id]),
+      });
+    }
+
+    const userId = id('usr');
     run('INSERT INTO users (id, email, phone, password_hash, role) VALUES (?,?,?,?,?)', [
       userId,
       data.email || null,

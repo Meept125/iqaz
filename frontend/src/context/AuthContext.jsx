@@ -6,6 +6,9 @@ const AuthContext = createContext(null);
 const LS_USER_TOKEN = 'iqaz.userToken';
 const LS_CHILD_TOKEN = 'iqaz.childToken';
 const LS_CHILD = 'iqaz.child';
+const LS_GUEST = 'iqaz.guest';
+
+let guestRequest = null; // gộp các lần gọi trùng để không tạo hai hồ sơ khách
 
 export function AuthProvider({ children }) {
   const [userToken, setUserToken] = useState(() => localStorage.getItem(LS_USER_TOKEN) || '');
@@ -16,6 +19,9 @@ export function AuthProvider({ children }) {
     return raw ? JSON.parse(raw) : null;
   });
   const [loading, setLoading] = useState(true);
+  // true sau khi đăng xuất hoặc hết phiên: đưa về trang đăng nhập thay vì tự vào chế độ khách.
+  const [needsLogin, setNeedsLogin] = useState(false);
+  const isGuest = !!user && user.role === 'STUDENT' && !user.email && !user.phone;
 
   useEffect(() => {
     let cancelled = false;
@@ -27,10 +33,13 @@ export function AuthProvider({ children }) {
       try {
         const { user: u } = await api.me(userToken);
         if (!cancelled) setUser(u);
-      } catch {
-        if (!cancelled) {
+      } catch (err) {
+        if (!cancelled && (err.status === 401 || err.status === 403)) {
+          setNeedsLogin(!localStorage.getItem(LS_GUEST));
+          [LS_USER_TOKEN, LS_CHILD_TOKEN, LS_CHILD, LS_GUEST].forEach((k) => localStorage.removeItem(k));
+          setChildToken('');
+          setChild(null);
           setUserToken('');
-          localStorage.removeItem(LS_USER_TOKEN);
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -52,28 +61,38 @@ export function AuthProvider({ children }) {
     localStorage.setItem(LS_CHILD, JSON.stringify(c));
   }, []);
 
-  const login = useCallback(
-    async (payload) => {
-      const { token, user: u, childToken: ct, child: c } = await api.login(payload);
+  const clearChild = useCallback(() => {
+    setChildToken('');
+    setChild(null);
+    localStorage.removeItem(LS_CHILD_TOKEN);
+    localStorage.removeItem(LS_CHILD);
+  }, []);
+
+  const applySession = useCallback(
+    ({ token, user: u, childToken: ct, child: c }, guest = false) => {
+      clearChild(); // không để hồ sơ của phiên trước lẫn sang tài khoản mới
       setUserToken(token);
       setUser(u);
+      setNeedsLogin(false);
       localStorage.setItem(LS_USER_TOKEN, token);
+      if (guest) localStorage.setItem(LS_GUEST, '1');
+      else localStorage.removeItem(LS_GUEST);
       applyChildSession(ct, c);
       return u;
     },
-    [applyChildSession]
+    [applyChildSession, clearChild]
   );
 
+  const login = useCallback(async (payload) => applySession(await api.login(payload)), [applySession]);
+
+  const startGuest = useCallback(async () => {
+    guestRequest ||= api.guest().finally(() => { guestRequest = null; });
+    return applySession(await guestRequest, true);
+  }, [applySession]);
+
   const register = useCallback(
-    async (payload) => {
-      const { token, user: u, childToken: ct, child: c } = await api.register(payload);
-      setUserToken(token);
-      setUser(u);
-      localStorage.setItem(LS_USER_TOKEN, token);
-      applyChildSession(ct, c);
-      return u;
-    },
-    [applyChildSession]
+    async (payload) => applySession(await api.register(payload, isGuest ? userToken : undefined)),
+    [applySession, isGuest, userToken]
   );
 
   const selectChild = useCallback(
@@ -88,14 +107,9 @@ export function AuthProvider({ children }) {
     [userToken]
   );
 
-  const clearChild = useCallback(() => {
-    setChildToken('');
-    setChild(null);
-    localStorage.removeItem(LS_CHILD_TOKEN);
-    localStorage.removeItem(LS_CHILD);
-  }, []);
-
   const logout = useCallback(() => {
+    setNeedsLogin(true);
+    localStorage.removeItem(LS_GUEST);
     setUserToken('');
     setUser(null);
     localStorage.removeItem(LS_USER_TOKEN);
@@ -104,7 +118,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ userToken, user, childToken, child, loading, login, register, logout, selectChild, clearChild, setChild }}
+      value={{ userToken, user, childToken, child, loading, isGuest, needsLogin, startGuest, login, register, logout, selectChild, clearChild, setChild }}
     >
       {children}
     </AuthContext.Provider>
