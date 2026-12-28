@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import StaffTopbar from '../components/StaffTopbar.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
 
@@ -72,16 +73,12 @@ export default function AdminContentPage() {
 
   return (
     <div className="app-shell">
-      <div className="topbar">
-        <Link to="/admin" className="brand">🛠 IQAZ Kids · CMS</Link>
-        <div className="flex gap-12" style={{ alignItems: 'center' }}>
-          <span className="muted">{user?.email}</span>
-          <Link to="/admin" className="btn btn-outline btn-sm">Dashboard</Link>
-          <button className="btn btn-ghost btn-sm" onClick={logout}>Đăng xuất</button>
-        </div>
-      </div>
+      <StaffTopbar home="/admin" role="Quản trị" email={user?.email} onLogout={logout}>
+        <Link to="/admin" className="nav-item tone-blue">Tổng quan</Link>
+        <Link to="/admin/content" className="nav-item tone-blue active">Quản lý nội dung</Link>
+      </StaffTopbar>
       <div className="container">
-        {message && <div className="badge mb-16">{message}</div>}
+        {message && <div className="notice good mb-16" role="status">{message}</div>}
         {error && <div className="error-text mb-16">{error}</div>}
 
         <div className="grid grid-2 mb-24">
@@ -139,7 +136,7 @@ function WorldPanel({ token, worlds, worldId, setWorldId, onCreated, onError }) 
     try { await api.admin.createWorld(token, { name }); setName(''); onCreated(); } catch (err) { onError(err); }
   }
   return (
-    <div className="card-sm" style={{ border: '2px solid var(--border)' }}>
+    <div className="card-sm">
       <h4 className="mt-0">1. World</h4>
       <Select value={worldId} onChange={setWorldId} options={worlds} placeholder="-- Chọn World --" />
       <form onSubmit={create} className="flex gap-8 mt-8">
@@ -158,7 +155,7 @@ function SubjectPanel({ token, worldId, subjects, subjectId, setSubjectId, onCre
     try { await api.admin.createSubject(token, { worldId, name }); setName(''); onCreated(); } catch (err) { onError(err); }
   }
   return (
-    <div className="card-sm" style={{ border: '2px solid var(--border)' }}>
+    <div className="card-sm">
       <h4 className="mt-0">2. Subject</h4>
       <Select value={subjectId} onChange={setSubjectId} options={subjects} placeholder="-- Chọn Subject --" />
       <form onSubmit={create} className="flex gap-8 mt-8">
@@ -177,7 +174,7 @@ function CoursePanel({ token, subjectId, courses, courseId, setCourseId, onCreat
     try { await api.admin.createCourse(token, { subjectId, title }); setTitle(''); onCreated(); } catch (err) { onError(err); }
   }
   return (
-    <div className="card-sm" style={{ border: '2px solid var(--border)' }}>
+    <div className="card-sm">
       <h4 className="mt-0">3. Course</h4>
       <Select value={courseId} onChange={setCourseId} options={courses} placeholder="-- Chọn Course --" />
       <form onSubmit={create} className="flex gap-8 mt-8">
@@ -234,7 +231,7 @@ function LessonPanel({ token, courseId, lessons, lessonId, setLessonId, onCreate
   }
 
   return (
-    <div className="card-sm" style={{ border: '2px solid var(--border)' }}>
+    <div className="card-sm">
       <h4 className="mt-0">4. Lesson</h4>
       <Select value={lessonId} onChange={setLessonId} options={lessons} placeholder="-- Chọn Lesson --" />
       {lesson && (
@@ -248,7 +245,7 @@ function LessonPanel({ token, courseId, lessons, lessonId, setLessonId, onCreate
           {errors && errors.length > 0 && (
             <ul className="error-text">{errors.map((e, i) => <li key={i}>{e}</li>)}</ul>
           )}
-          {errors && errors.length === 0 && <div className="badge mt-8">Đủ điều kiện publish ✅</div>}
+          {errors && errors.length === 0 && <div className="badge mt-8">Đủ điều kiện publish</div>}
 
           <div className="mt-16">
             <label className="label">Ảnh bìa (hiện trên thẻ bài học ở trang chủ học sinh)</label>
@@ -261,7 +258,7 @@ function LessonPanel({ token, courseId, lessons, lessonId, setLessonId, onCreate
             )}
             <div className="flex gap-8">
               <label className="btn btn-outline btn-sm" style={{ cursor: uploading ? 'not-allowed' : 'pointer' }}>
-                {uploading ? 'Đang tải...' : lesson.cover_image_url ? '🖼️ Đổi ảnh bìa' : '🖼️ Tải ảnh bìa'}
+                {uploading ? 'Đang tải...' : lesson.cover_image_url ? 'Đổi ảnh bìa' : 'Tải ảnh bìa'}
                 <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={handleCoverImage} disabled={uploading} style={{ display: 'none' }} />
               </label>
               {lesson.cover_image_url && (
@@ -287,7 +284,7 @@ function ExercisePanel({ token, lessonId, exercises, exerciseId, setExerciseId, 
     try { await api.admin.createExercise(token, { lessonId, title }); setTitle(''); onCreated(); } catch (err) { onError(err); }
   }
   return (
-    <div className="card-sm" style={{ border: '2px solid var(--border)' }}>
+    <div className="card-sm">
       <h4 className="mt-0">5. Exercise</h4>
       <Select value={exerciseId} onChange={setExerciseId} options={exercises} placeholder="-- Chọn Exercise --" />
       <form onSubmit={create} className="flex gap-8 mt-8">
@@ -306,7 +303,7 @@ function SkillPanel({ token, skills, onCreated, onError }) {
     try { await api.admin.createSkill(token, { code, name }); setCode(''); setName(''); onCreated(); } catch (err) { onError(err); }
   }
   return (
-    <div className="card-sm" style={{ border: '2px solid var(--border)' }}>
+    <div className="card-sm">
       <h4 className="mt-0">Skills ({skills.length})</h4>
       <div style={{ maxHeight: 90, overflowY: 'auto', fontSize: 12 }} className="muted mb-8">
         {skills.map((s) => (

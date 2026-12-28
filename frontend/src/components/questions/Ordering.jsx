@@ -17,7 +17,7 @@ export default function Ordering({ content, value, onChange, feedback }) {
 
   return (
     <div>
-      <div className="muted mb-8" style={{ fontSize: 12, fontWeight: 700 }}>THỨ TỰ ĐÃ CHỌN (bấm để bỏ)</div>
+      <div className="label">Thứ tự đã chọn (bấm để bỏ)</div>
       <div className="flex gap-8 mb-16" style={{ flexWrap: 'wrap', minHeight: 44 }}>
         {ordered.length === 0 && <span className="muted">Chưa chọn mục nào</span>}
         {ordered.map((id, idx) => (
@@ -26,7 +26,7 @@ export default function Ordering({ content, value, onChange, feedback }) {
           </button>
         ))}
       </div>
-      <div className="muted mb-8" style={{ fontSize: 12, fontWeight: 700 }}>BẤM ĐỂ THÊM VÀO THỨ TỰ</div>
+      <div className="label">Bấm để thêm vào thứ tự</div>
       <div className="pill-list">
         {remaining.map((item) => (
           <button key={item.id} type="button" className="pill" onClick={() => add(item.id)} disabled={!!feedback}>

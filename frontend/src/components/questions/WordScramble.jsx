@@ -6,7 +6,7 @@ export default function WordScramble({ content, value, onChange, feedback }) {
           <span key={i} className="pill" style={{ cursor: 'default', fontSize: 20 }}>{l}</span>
         ))}
       </div>
-      {content.hint && <p className="muted mb-16">💡 Gợi ý: {content.hint}</p>}
+      {content.hint && <p className="muted mb-16">Gợi ý: {content.hint}</p>}
       <input
         className="input"
         style={feedback ? { borderColor: feedback.isCorrect ? 'var(--success)' : 'var(--danger)' } : undefined}

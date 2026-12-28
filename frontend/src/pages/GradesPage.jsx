@@ -2,24 +2,26 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
+import { Check, Clock, Lock, Play } from 'lucide-react';
 import ChildTopbar from '../components/ChildTopbar.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 
 const GRADES = [1, 2, 3, 4, 5];
 const SUBJECTS = [
-  { name: 'Toán', match: /toán/i, gradient: 'linear-gradient(135deg, #6a5cf2, #9b8ffb)', logo: '/subject-toan.png' },
-  { name: 'Tiếng Việt', match: /tiếng việt/i, gradient: 'linear-gradient(135deg, #ff8a75, #ffb199)', logo: '/subject-tieng-viet.png' },
-  { name: 'Tiếng Anh', match: /tiếng anh/i, gradient: 'linear-gradient(135deg, #16a672, #5fd6a4)', logo: '/subject-tieng-anh.png' },
+  { name: 'Toán', match: /toán/i, tint: 'sky', logo: '/subject-toan.png' },
+  { name: 'Tiếng Việt', match: /tiếng việt/i, tint: 'coral', logo: '/subject-tieng-viet.png' },
+  { name: 'Tiếng Anh', match: /tiếng anh/i, tint: 'mint', logo: '/subject-tieng-anh.png' },
 ];
 
-const STATUS_ICON = { LOCKED: '🔒', AVAILABLE: '▶️', IN_PROGRESS: '⏳', COMPLETED: '✅' };
-const STATUS_LABEL = { LOCKED: 'Đang khóa', AVAILABLE: 'Bắt đầu', IN_PROGRESS: 'Đang học', COMPLETED: 'Hoàn thành' };
+const STATUS_ICON = { LOCKED: Lock, AVAILABLE: Play, IN_PROGRESS: Clock, COMPLETED: Check };
+const STATUS_LABEL = { LOCKED: 'Đang khóa', AVAILABLE: 'Bắt đầu', IN_PROGRESS: 'Học tiếp', COMPLETED: 'Hoàn thành' };
 
 export default function GradesPage() {
   const { childToken, child } = useAuth();
   const [worlds, setWorlds] = useState(null);
   const [error, setError] = useState('');
-  const [grade, setGrade] = useState('');
-  const [subjectName, setSubjectName] = useState('');
+  const [grade, setGrade] = useState(GRADES.includes(child?.grade) ? child.grade : 1);
+  const [subjectName, setSubjectName] = useState('Toán');
 
   useEffect(() => {
     api.getWorlds(childToken).then((d) => setWorlds(d.worlds)).catch((err) => setError(err.message));
@@ -47,29 +49,29 @@ export default function GradesPage() {
   return (
     <div className="app-shell">
       <ChildTopbar child={child} />
-      <div className="container">
-        <h1 style={{ fontSize: 28 }}>🎓 Chọn lớp, chọn môn, cùng tiến bộ</h1>
+      <PageHeader tone="green" title="Chọn lớp, chọn môn, cùng tiến bộ" pics={['📚', '📐', '🎓']}>
+        Mỗi đề có vài câu hỏi ngắn, làm xong biết điểm ngay.
+      </PageHeader>
+      <div className="container tone-green">
         {error && <div className="error-text">{error}</div>}
 
-        <div className="card mb-24">
-          <div className="grid grid-2">
-            <div className="field">
-              <label className="label">Chọn lớp của bé</label>
-              <select className="input" value={grade} onChange={(e) => setGrade(e.target.value)}>
-                <option value="">-- Chọn lớp --</option>
-                {GRADES.map((g) => (
-                  <option key={g} value={g}>Lớp {g}</option>
-                ))}
-              </select>
+        <div className="picker">
+          <div>
+            <span className="label">Lớp của bé</span>
+            <div className="picker-row">
+              {GRADES.map((g) => (
+                <button key={g} type="button" className="choice grade" aria-label={`Lớp ${g}`} aria-pressed={grade === g} onClick={() => setGrade(g)}>{g}</button>
+              ))}
             </div>
-            <div className="field">
-              <label className="label">Chọn môn học</label>
-              <select className="input" value={subjectName} onChange={(e) => setSubjectName(e.target.value)}>
-                <option value="">-- Chọn môn --</option>
-                {SUBJECTS.map((s) => (
-                  <option key={s.name} value={s.name}>{s.name}</option>
-                ))}
-              </select>
+          </div>
+          <div>
+            <span className="label">Môn học</span>
+            <div className="picker-row">
+              {SUBJECTS.map((s) => (
+                <button key={s.name} type="button" className="choice subject" aria-pressed={subjectName === s.name} onClick={() => setSubjectName(s.name)}>
+                  <img src={s.logo} alt="" /> {s.name}
+                </button>
+              ))}
             </div>
           </div>
         </div>
@@ -78,42 +80,45 @@ export default function GradesPage() {
 
         {grade && subjectName && worlds && (
           <>
-            <h3>{subjectMeta?.logo && <img src={subjectMeta.logo} alt="" style={{ height: 28, verticalAlign: 'middle', marginRight: 8 }} />}
-              {subjectName} · Lớp {grade}
-            </h3>
+            <div className="section-head">
+              <h2>{subjectName} lớp {grade}</h2>
+              <span className="muted">{lessons.filter((l) => l.status === 'COMPLETED').length}/{lessons.length} bài đã hoàn thành</span>
+            </div>
             {lessons.length === 0 && <p className="muted">Chưa có bài học nào cho lớp/môn này.</p>}
             <div className="grid grid-3">
-              {lessons.map((lesson) => (
+              {lessons.map((lesson) => {
+                const StatusIcon = STATUS_ICON[lesson.status];
+                return (
                 <div key={lesson.id} className={`thumb-card lesson-card ${lesson.status.toLowerCase()}`}>
                   <div
-                    className="thumb"
+                    className={`thumb tint-${subjectMeta.tint}`}
                     style={
                       lesson.coverImageUrl
                         ? { backgroundImage: `url(${lesson.coverImageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-                        : { background: subjectMeta.gradient }
+                        : undefined
                     }
                   >
                     {!lesson.coverImageUrl && subjectMeta?.logo && <img src={subjectMeta.logo} alt="" className="thumb-logo" />}
-                    <span className="lesson-status">{STATUS_ICON[lesson.status]}</span>
+                    <span className="lesson-status"><StatusIcon size={16} aria-hidden="true" /></span>
                   </div>
                   <div className="thumb-body">
-                    <div className="muted" style={{ fontSize: 12 }}>{lesson.courseTitle}</div>
-                    <div style={{ fontWeight: 700 }}>{lesson.title}</div>
-                    <div className="flex-between" style={{ alignItems: 'center' }}>
+                    <div className="thumb-title">{lesson.title}</div>
+                    <div className="thumb-foot">
                       {lesson.bestScore != null ? (
-                        <span className="badge" style={{ color: 'var(--success)' }}>✅ {Math.round(lesson.bestScore)}%</span>
+                        <span className="score">{Math.round(lesson.bestScore)}%</span>
                       ) : <span />}
                       <Link
-                        className={`btn btn-sm ${lesson.status === 'LOCKED' ? 'btn-ghost' : 'btn-primary'}`}
+                        className={`btn btn-sm ${lesson.status === 'LOCKED' ? 'btn-ghost' : lesson.status === 'COMPLETED' ? 'btn-outline' : 'btn-success'}`}
                         to={lesson.status === 'LOCKED' ? '#' : `/lessons/${lesson.id}`}
                         onClick={(e) => lesson.status === 'LOCKED' && e.preventDefault()}
                       >
-                        {STATUS_LABEL[lesson.status]}
+                        {lesson.status === 'COMPLETED' ? 'Làm lại' : STATUS_LABEL[lesson.status]}
                       </Link>
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </>
         )}

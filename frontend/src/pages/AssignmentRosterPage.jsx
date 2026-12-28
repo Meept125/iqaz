@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import BackButton from '../components/BackButton.jsx';
+import Pic from '../components/Pic.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
 import TeacherTopbar from '../components/TeacherTopbar.jsx';
@@ -27,8 +29,8 @@ export default function AssignmentRosterPage() {
     <div className="app-shell">
       <TeacherTopbar />
       <div className="container">
-        <Link to={`/teacher/classes/${assignment.class_id}`} className="muted">← Về lớp học</Link>
-        <h2 className="mt-8">{assignment.title}</h2>
+        <BackButton to={`/teacher/classes/${assignment.class_id}`}>Về lớp học</BackButton>
+        <h1 style={{ fontSize: 36 }}>{assignment.title}</h1>
         {assignment.instructions && <p className="muted">{assignment.instructions}</p>}
 
         <div className="flex gap-12 mb-16">
@@ -43,7 +45,7 @@ export default function AssignmentRosterPage() {
               <tbody>
                 {roster.map((r) => (
                   <tr key={r.childId}>
-                    <td>{r.avatar || '🙂'} {r.nickname}</td>
+                    <td><Pic char={r.avatar} size={28} /> {r.nickname}</td>
                     <td><span className={`status-chip status-${r.status === 'COMPLETED' ? 'PUBLISHED' : 'DRAFT'}`}>{STATUS_LABEL[r.status]}</span></td>
                     <td>{r.score != null ? `${Math.round(r.score)}%` : '—'}</td>
                     <td>{r.submittedAt ? new Date(r.submittedAt).toLocaleString('vi-VN') : '—'}</td>

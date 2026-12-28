@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
 import ChildTopbar from '../components/ChildTopbar.jsx';
@@ -39,8 +39,8 @@ export default function JoinClassPage() {
   return (
     <div className="app-shell">
       <ChildTopbar child={child} />
-      <div className="container" style={{ maxWidth: 640 }}>
-        <h2>🏫 Lớp học của em</h2>
+      <div className="container" style={{ maxWidth: 720 }}>
+        <h1 className="mb-24">Lớp học của em</h1>
 
         <div className="card mb-24">
           <h3 className="mt-0">Tham gia lớp mới</h3>
@@ -56,13 +56,13 @@ export default function JoinClassPage() {
               {busy ? 'Đang tham gia...' : 'Tham gia'}
             </button>
           </form>
-          {message && <div className="badge mt-16">{message}</div>}
+          {message && <div className="notice good mt-16" role="status">{message}</div>}
           {error && <div className="error-text mt-16">{error}</div>}
         </div>
 
         <div className="flex-col gap-8">
           {classes.map((c) => (
-            <div key={c.id} className="card-sm" style={{ border: '2px solid var(--border)' }}>
+            <div key={c.id} className="card-sm">
               <div style={{ fontWeight: 700 }}>{c.name}</div>
               <div className="muted" style={{ fontSize: 13 }}>Giáo viên: {c.teacher_email}</div>
             </div>
@@ -72,7 +72,7 @@ export default function JoinClassPage() {
 
         {classes.length > 0 && (
           <button className="btn btn-outline mt-24" onClick={() => navigate('/assignments')}>
-            Xem bài tập được giao →
+            Xem bài tập được giao
           </button>
         )}
       </div>

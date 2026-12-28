@@ -7,7 +7,6 @@ export const EXPLORE_TOPICS = [
     id: 'animals',
     name: 'Động vật',
     icon: '🐾',
-    gradient: 'linear-gradient(135deg, #ff8a75, #ffb199)',
     subtopics: [
       {
         id: 'pets',
@@ -92,7 +91,6 @@ export const EXPLORE_TOPICS = [
     id: 'objects',
     name: 'Đồ vật',
     icon: '🧸',
-    gradient: 'linear-gradient(135deg, #6a5cf2, #9b8ffb)',
     subtopics: [
       {
         id: 'toys',
@@ -166,7 +164,6 @@ export const EXPLORE_TOPICS = [
     id: 'colors',
     name: 'Màu sắc',
     icon: '🎨',
-    gradient: 'linear-gradient(135deg, #16a672, #5fd6a4)',
     subtopics: [
       {
         id: 'basic',
@@ -196,7 +193,6 @@ export const EXPLORE_TOPICS = [
     id: 'letters',
     name: 'Chữ cái',
     icon: '🔤',
-    gradient: 'linear-gradient(135deg, #ffb703, #ff8a75)',
     subtopics: [
       {
         id: 'group1',
@@ -257,7 +253,6 @@ export const EXPLORE_TOPICS = [
     id: 'numbers',
     name: 'Số',
     icon: '🔢',
-    gradient: 'linear-gradient(135deg, #8f7ff5, #6a5cf2)',
     subtopics: [
       {
         id: 'one-five',
@@ -309,7 +304,6 @@ export const EXPLORE_TOPICS = [
     id: 'fruits',
     name: 'Trái cây',
     icon: '🍎',
-    gradient: 'linear-gradient(135deg, #ff6b6b, #ffd166)',
     subtopics: [
       {
         id: 'common',
@@ -341,7 +335,6 @@ export const EXPLORE_TOPICS = [
     id: 'vegetables',
     name: 'Rau củ',
     icon: '🥕',
-    gradient: 'linear-gradient(135deg, #52b788, #95d5b2)',
     subtopics: [
       {
         id: 'common',
@@ -363,7 +356,6 @@ export const EXPLORE_TOPICS = [
     id: 'vehicles',
     name: 'Phương tiện giao thông',
     icon: '🚗',
-    gradient: 'linear-gradient(135deg, #4361ee, #4895ef)',
     subtopics: [
       {
         id: 'road',
@@ -397,7 +389,6 @@ export const EXPLORE_TOPICS = [
     id: 'nature',
     name: 'Thiên nhiên & Thời tiết',
     icon: '☀️',
-    gradient: 'linear-gradient(135deg, #48cae4, #90e0ef)',
     subtopics: [
       {
         id: 'sky',
@@ -431,7 +422,6 @@ export const EXPLORE_TOPICS = [
     id: 'body',
     name: 'Cơ thể bé',
     icon: '🧍',
-    gradient: 'linear-gradient(135deg, #f4978e, #f8ad9d)',
     subtopics: [
       {
         id: 'parts',
@@ -451,8 +441,7 @@ export const EXPLORE_TOPICS = [
   {
     id: 'family',
     name: 'Gia đình',
-    icon: '👪',
-    gradient: 'linear-gradient(135deg, #ff8fab, #ffc2d1)',
+    icon: '🏡',
     subtopics: [
       {
         id: 'members',
@@ -473,7 +462,6 @@ export const EXPLORE_TOPICS = [
     id: 'food',
     name: 'Đồ ăn & Thức uống',
     icon: '🍚',
-    gradient: 'linear-gradient(135deg, #ff9f1c, #ffbf69)',
     subtopics: [
       {
         id: 'meals',
@@ -507,7 +495,6 @@ export const EXPLORE_TOPICS = [
     id: 'jobs',
     name: 'Nghề nghiệp',
     icon: '💼',
-    gradient: 'linear-gradient(135deg, #3a86ff, #8ecae6)',
     subtopics: [
       {
         id: 'common',
@@ -528,8 +515,7 @@ export const EXPLORE_TOPICS = [
   {
     id: 'shapes',
     name: 'Hình khối',
-    icon: '🔺',
-    gradient: 'linear-gradient(135deg, #9d4edd, #c77dff)',
+    icon: '🔷',
     subtopics: [
       {
         id: 'basic',
@@ -549,7 +535,6 @@ export const EXPLORE_TOPICS = [
     id: 'emotions',
     name: 'Cảm xúc',
     icon: '😊',
-    gradient: 'linear-gradient(135deg, #ffd60a, #ffe066)',
     subtopics: [
       {
         id: 'basic',
@@ -571,7 +556,6 @@ export const EXPLORE_TOPICS = [
     id: 'places',
     name: 'Nơi chốn',
     icon: '🏫',
-    gradient: 'linear-gradient(135deg, #2a9d8f, #57cc99)',
     subtopics: [
       {
         id: 'common',

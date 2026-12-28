@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import BackButton from '../components/BackButton.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
 import ChildTopbar from '../components/ChildTopbar.jsx';
@@ -39,27 +40,27 @@ export default function LessonPage() {
     <div className="app-shell">
       <ChildTopbar child={child} />
       <div className="container" style={{ maxWidth: 640 }}>
-        <Link to="/home" className="muted">← Quay lại</Link>
-        <div className="card mt-16">
-          <h2 className="mt-0">{lesson.title}</h2>
+        <BackButton onClick={() => navigate(-1)} />
+        <div className="card">
+          <h1 style={{ fontSize: 34 }}>{lesson.title}</h1>
           {lesson.objective && <p className="muted">{lesson.objective}</p>}
           <p>Cần đạt tối thiểu <strong>{lesson.minPassScore}%</strong> để hoàn thành bài học.</p>
           <div className="mb-16">
             {lesson.exercises.map((e) => (
               <div key={e.id} className="badge mb-8" style={{ marginRight: 8 }}>
-                {e.title} {e.mode === 'TIMED' ? `⏱ ${e.timeLimitSec}s` : ''}
+                {e.title}{e.mode === 'TIMED' ? `, ${e.timeLimitSec} giây` : ''}
               </div>
             ))}
           </div>
           {lockInfo && (
-            <div className="error-text mb-16">
+            <div className="notice bad mb-16"><div>
               Bài học đang bị khóa. Cần hoàn thành trước:
               <ul>
                 {lockInfo.requiredLessons?.map((r, i) => (
                   <li key={i}>{r.title} (đạt ≥ {r.minScore}%)</li>
                 ))}
               </ul>
-            </div>
+            </div></div>
           )}
           <button className="btn btn-primary btn-block" disabled={busy} onClick={handleStart}>
             {busy ? 'Đang chuẩn bị...' : lesson.status === 'IN_PROGRESS' ? 'Tiếp tục học' : 'Bắt đầu học'}

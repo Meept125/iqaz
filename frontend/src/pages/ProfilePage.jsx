@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Pic from '../components/Pic.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
 import ChildTopbar from '../components/ChildTopbar.jsx';
@@ -76,23 +77,25 @@ export default function ProfilePage() {
   return (
     <div className="app-shell">
       <ChildTopbar child={child} />
-      <div className="container" style={{ maxWidth: 560 }}>
-        <h1 style={{ fontSize: 28 }}>🙋 Hồ sơ của bé</h1>
+      <div className="container" style={{ maxWidth: 680 }}>
+        <h1 className="mb-24">Hồ sơ của bé</h1>
 
         <form onSubmit={saveProfile} className="card mb-24">
           <h3 className="mt-0">Thông tin cơ bản</h3>
-          <div style={{ fontSize: 56, textAlign: 'center', marginBottom: 8 }}>{avatar}</div>
+          <div className="text-center mb-16"><span className="avatar lg"><Pic char={avatar} size={80} /></span></div>
           <div className="field">
-            <label className="label">Chọn avatar</label>
+            <label className="label">Chọn hình đại diện</label>
             <div className="pill-list">
               {AVATARS.map((a) => (
                 <button
                   type="button"
                   key={a}
                   className={`pill ${avatar === a ? 'selected' : ''}`}
+                  aria-label={`Hình ${a}`}
+                  aria-pressed={avatar === a}
                   onClick={() => setAvatar(a)}
                 >
-                  {a}
+                  <Pic char={a} size={36} />
                 </button>
               ))}
             </div>
@@ -110,14 +113,14 @@ export default function ProfilePage() {
             <input className="input" value={account?.phone || 'Chưa có'} disabled />
           </div>
           {profileErr && <div className="error-text mb-8">{profileErr}</div>}
-          {profileMsg && <div className="badge mb-8">{profileMsg}</div>}
+          {profileMsg && <div className="notice good mb-16">{profileMsg}</div>}
           <button className="btn btn-primary" disabled={savingProfile} type="submit">
             {savingProfile ? 'Đang lưu...' : 'Lưu thay đổi'}
           </button>
         </form>
 
         <form onSubmit={changePassword} className="card mb-24">
-          <h3 className="mt-0">🔒 Đổi mật khẩu</h3>
+          <h3 className="mt-0">Đổi mật khẩu</h3>
           <div className="field">
             <label className="label">Mật khẩu hiện tại</label>
             <input className="input" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
@@ -131,15 +134,15 @@ export default function ProfilePage() {
             <input className="input" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={8} />
           </div>
           {pwErr && <div className="error-text mb-8">{pwErr}</div>}
-          {pwMsg && <div className="badge mb-8">{pwMsg}</div>}
+          {pwMsg && <div className="notice good mb-16">{pwMsg}</div>}
           <button className="btn btn-primary" disabled={pwBusy} type="submit">
             {pwBusy ? 'Đang đổi...' : 'Đổi mật khẩu'}
           </button>
         </form>
 
-        <div className="card flex gap-8" style={{ justifyContent: 'flex-end' }}>
+        <div className="flex gap-12" style={{ flexWrap: 'wrap' }}>
           <button className="btn btn-outline" onClick={switchProfile}>Đổi hồ sơ khác</button>
-          <button className="btn btn-danger" onClick={logout}>Đăng xuất</button>
+          <button className="btn btn-ghost" onClick={logout}>Đăng xuất</button>
         </div>
       </div>
     </div>

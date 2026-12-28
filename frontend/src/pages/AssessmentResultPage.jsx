@@ -32,8 +32,8 @@ export default function AssessmentResultPage() {
   return (
     <div className="app-shell">
       <ChildTopbar child={child} />
-      <div className="container" style={{ maxWidth: 640 }}>
-        <h2>🧠 Hồ sơ tư duy của {child.nickname}</h2>
+      <div className="container tone-coral" style={{ maxWidth: 720 }}>
+        <h1 className="mb-24" style={{ fontSize: 36 }}>Hồ sơ tư duy của {child.nickname}</h1>
         <div className="card mb-16">
           {result.dimensions.map((d) => (
             <div key={d.dimension} className="mb-16">
@@ -49,8 +49,8 @@ export default function AssessmentResultPage() {
             </div>
           ))}
         </div>
-        <div className="card" style={{ background: '#fff8e6' }}>
-          <p className="muted" style={{ margin: 0 }}>⚠️ {result.disclaimer}</p>
+        <div className="notice hint">
+          {result.disclaimer}
         </div>
         <button className="btn btn-primary mt-16" onClick={() => navigate('/home')}>Về trang chủ</button>
       </div>

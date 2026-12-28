@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import AuthLayout from '../components/AuthLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function LoginPage() {
@@ -26,12 +27,9 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="center-screen">
-      <div className="card" style={{ maxWidth: 400, width: '100%' }}>
-        <div className="text-center mb-16">
-          <img src="/logo-icon-wordmark.png" alt="IQAZ Kids" style={{ height: 84, maxWidth: '100%' }} />
-        </div>
-        <p className="muted mb-16">Đăng nhập để tiếp tục hành trình học tập.</p>
+    <AuthLayout>
+        <h1>Đăng nhập</h1>
+        <p className="muted mt-0 mb-24">Học tiếp từ chỗ bé đang dừng.</p>
         <form onSubmit={handleSubmit}>
           <div className="field">
             <label className="label">Email hoặc số điện thoại</label>
@@ -49,10 +47,11 @@ export default function LoginPage() {
         <p className="text-center mt-16 muted">
           Chưa có tài khoản? <Link to="/register">Đăng ký</Link>
         </p>
-        <div className="mt-16 muted" style={{ fontSize: 12 }}>
-          Demo: parent@iqazkids.dev / Parent@123 · admin@iqazkids.dev / Admin@123
+        <div className="card-sm card-note small mt-24">
+          <strong>Dùng thử không cần đăng ký</strong><br />
+          Phụ huynh: parent@iqazkids.dev / Parent@123<br />
+          Giáo viên: teacher@iqazkids.dev / Teacher@123
         </div>
-      </div>
-    </div>
+    </AuthLayout>
   );
 }

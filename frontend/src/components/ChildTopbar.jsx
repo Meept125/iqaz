@@ -1,27 +1,48 @@
 import { Link, NavLink } from 'react-router-dom';
+import { BookOpen, Brain, Compass, Flame, Gamepad2, GraduationCap, Sparkles } from 'lucide-react';
+import Pic from './Pic.jsx';
 
-const navLinkClass = ({ isActive }) => `btn btn-ghost btn-sm${isActive ? ' active' : ''}`;
+const NAV = [
+  { to: '/explore', label: 'Khám phá', icon: Compass, tone: 'blue' },
+  { to: '/grades', label: 'Lớp 1-5', icon: GraduationCap, tone: 'green' },
+  { to: '/assessments', label: 'Test IQ', icon: Brain, tone: 'coral' },
+  { to: '/stories', label: 'Truyện', icon: BookOpen, tone: 'yellow' },
+  { to: '/games', label: 'Game', icon: Gamepad2, tone: 'orange' },
+];
 
 export default function ChildTopbar({ child }) {
+  const streak = child?.currentStreak ?? 0;
+  const xp = child?.totalXp ?? 0;
   return (
-    <div className="topbar">
-      <Link to="/home" className="brand">
-        <img src="/logo-icon.png" alt="" className="brand-icon" />
-        IQAZ Kids
-      </Link>
-      <div className="flex gap-12" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
-        <NavLink to="/explore" className={navLinkClass}>Bé khám phá</NavLink>
-        <NavLink to="/grades" className={navLinkClass}>Lớp 1-5</NavLink>
-        <NavLink to="/assessments" className={navLinkClass}>Test IQ</NavLink>
-        <NavLink to="/stories" className={navLinkClass}>Truyện online</NavLink>
-        <NavLink to="/games" className={navLinkClass}>Game vui</NavLink>
-        <span className="badge">⭐ Level {child?.level ?? 1}</span>
-        <span className="badge badge-xp">✨ {child?.totalXp ?? 0} XP</span>
-        <span className="badge badge-streak">🔥 {child?.currentStreak ?? 0} ngày</span>
-        <NavLink to="/profile" className={({ isActive }) => `profile-pill${isActive ? ' active' : ''}`}>
-          <span style={{ fontSize: 20 }}>{child?.avatar || '🙂'}</span>
-          <span>{child?.nickname || 'Hồ sơ'}</span>
-        </NavLink>
+    <div className="topbar has-tabs">
+      <div className="topbar-inner">
+        <Link to="/home" className="brand">
+          <img src="/logo-icon.png" alt="" className="brand-icon" />
+          <span className="brand-name">IQAZ Kids</span>
+        </Link>
+        <nav className="main-nav" aria-label="Mục chính">
+          {NAV.map(({ to, label, icon: Icon, tone }) => (
+            <NavLink key={to} to={to} className={({ isActive }) => `nav-item tone-${tone}${isActive ? ' active' : ''}`}>
+              <Icon size={20} aria-hidden="true" />
+              <span>{label}</span>
+            </NavLink>
+          ))}
+        </nav>
+        <div className="topbar-side">
+          <span className="stat-mini streak" title={`Chuỗi ${streak} ngày học liên tiếp`}>
+            <Flame size={20} aria-hidden="true" /> {streak}<span className="sr-only"> ngày liên tiếp</span>
+          </span>
+          <span className="stat-mini xp" title={`${xp} điểm kinh nghiệm`}>
+            <Sparkles size={20} aria-hidden="true" /> {xp}<span className="sr-only"> điểm kinh nghiệm</span>
+          </span>
+          <NavLink to="/profile" className={({ isActive }) => `profile-pill${isActive ? ' active' : ''}`}>
+            <span className="avatar"><Pic char={child?.avatar} size={30} /></span>
+            <span className="profile-text">
+              <strong>{child?.nickname || 'Hồ sơ'}</strong>
+              <small>Cấp {child?.level ?? 1}</small>
+            </span>
+          </NavLink>
+        </div>
       </div>
     </div>
   );

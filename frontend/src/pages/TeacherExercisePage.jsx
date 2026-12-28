@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { Upload } from 'lucide-react';
+import BackButton from '../components/BackButton.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
 import TeacherTopbar from '../components/TeacherTopbar.jsx';
@@ -96,16 +98,16 @@ export default function TeacherExercisePage() {
     <div className="app-shell">
       <TeacherTopbar />
       <div className="container">
-        <Link to="/teacher" className="muted">← Tất cả đề</Link>
-        <h2 className="mt-8">{exercise?.title || 'Đề'}</h2>
-        {message && <div className="badge mb-16">{message}</div>}
+        <BackButton to="/teacher#de-cua-toi">Tất cả đề</BackButton>
+        <h1 className="mb-24" style={{ fontSize: 36 }}>{exercise?.title || 'Đề'}</h1>
+        {message && <div className="notice good mb-16" role="status">{message}</div>}
         {error && <div className="error-text mb-16">{error}</div>}
 
         <div className="card mb-24">
           <div className="flex-between">
             <h3 className="mt-0">Câu hỏi trong đề ({questions.length})</h3>
             <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer' }}>
-              📤 Thêm câu hỏi từ file
+              <Upload size={18} aria-hidden="true" /> Thêm câu hỏi từ file
               <input type="file" accept=".xlsx,.json,application/json" onChange={handleFileSelect} style={{ display: 'none' }} />
             </label>
           </div>
@@ -117,13 +119,13 @@ export default function TeacherExercisePage() {
           )}
           <div style={{ overflowX: 'auto' }}>
             <table className="admin-table">
-              <thead><tr><th>Prompt</th><th>Loại</th><th></th></tr></thead>
+              <thead><tr><th>Câu hỏi</th><th>Loại</th><th></th></tr></thead>
               <tbody>
                 {questions.map((q) => (
                   <tr key={q.id}>
                     <td>{q.prompt}</td>
-                    <td>{q.type}</td>
-                    <td><button className="btn btn-danger btn-sm" onClick={() => remove(q.id)}>Xóa</button></td>
+                    <td>{FRIENDLY_TYPES.find((t) => t.value === q.type)?.label || q.type}</td>
+                    <td><button className="btn btn-ghost btn-sm" onClick={() => remove(q.id)}>Xóa</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -131,8 +133,8 @@ export default function TeacherExercisePage() {
           </div>
 
           {pending && (
-            <div className="card-sm mt-16" style={{ border: '2px solid var(--primary)' }}>
-              <div style={{ fontWeight: 700 }}>📄 {pending.fileName}</div>
+            <div className="card-sm mt-16" style={{ borderColor: 'var(--primary)' }}>
+              <div style={{ fontWeight: 700 }}>{pending.fileName}</div>
               <p className="muted" style={{ fontSize: 13 }}>Đọc được {pending.questions.length} câu hỏi hợp lệ.</p>
               {pending.rowErrors.length > 0 && (
                 <div className="error-text mb-8">
@@ -155,7 +157,7 @@ export default function TeacherExercisePage() {
         <AddQuestionForm
           token={userToken}
           exerciseId={exerciseId}
-          onCreated={() => { refreshQuestions(); notify('Đã thêm câu hỏi (publish ngay)'); }}
+          onCreated={() => { refreshQuestions(); notify('Đã thêm câu hỏi'); }}
           onError={fail}
         />
       </div>
@@ -291,7 +293,7 @@ function AddQuestionForm({ token, exerciseId, onCreated, onError }) {
 
   return (
     <div className="card">
-      <h3 className="mt-0">+ Thêm câu hỏi</h3>
+      <h3 className="mt-0">Thêm câu hỏi</h3>
       <form onSubmit={submitFriendly}>
         <div className="grid grid-2">
           <div className="field">
@@ -320,7 +322,7 @@ function AddQuestionForm({ token, exerciseId, onCreated, onError }) {
           audio={promptAudio}
           setAudio={setPromptAudio}
           label="Âm thanh minh họa cho đề bài (tùy chọn, phát cho học sinh nghe)"
-          chooseLabel="🔊 Chọn âm thanh minh họa"
+          chooseLabel="Chọn âm thanh minh họa"
         />
 
         {type === 'MULTIPLE_CHOICE' && (
@@ -353,7 +355,7 @@ function AddQuestionForm({ token, exerciseId, onCreated, onError }) {
               audio={audioClip}
               setAudio={setAudioClip}
               label="File âm thanh học sinh sẽ nghe (bắt buộc)"
-              chooseLabel="🔊 Chọn file âm thanh"
+              chooseLabel="Chọn file âm thanh"
             />
             <OptionsEditor options={audioOptions} setOptions={setAudioOptions} correctIndex={correctAudioIndex} setCorrectIndex={setCorrectAudioIndex} />
           </>
@@ -381,7 +383,7 @@ function AddQuestionForm({ token, exerciseId, onCreated, onError }) {
             (type === 'AUDIO_CHOICE' && audioClip.uploading)
           }
         >
-          + Thêm câu hỏi
+          Thêm câu hỏi
         </button>
       </form>
     </div>
@@ -531,7 +533,7 @@ function PromptImageUploader({ token, image, setImage }) {
           />
         )}
         <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer' }}>
-          {image.uploadedUrl ? 'Đổi ảnh' : '📁 Chọn ảnh minh họa'}
+          {image.uploadedUrl ? 'Đổi ảnh' : 'Chọn ảnh minh họa'}
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp,image/gif"
@@ -641,7 +643,7 @@ function ImageChoiceEditor({ token, options, setOptions, correctIndex, setCorrec
               />
             )}
             <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer' }}>
-              {opt.uploadedUrl ? 'Đổi ảnh' : '📁 Chọn ảnh'}
+              {opt.uploadedUrl ? 'Đổi ảnh' : 'Chọn ảnh'}
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp,image/gif"

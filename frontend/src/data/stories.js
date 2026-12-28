@@ -11,7 +11,6 @@ export const STORY_TOPICS = [
     id: 'fairy-tale',
     name: 'Truyện cổ tích',
     icon: '🏰',
-    gradient: 'linear-gradient(135deg, #6a5cf2, #9b8ffb)',
     stories: [
       {
         id: 'ft-1',
@@ -279,7 +278,6 @@ Từ đó, Quạ rút ra bài học quý giá: cần tỉnh táo trước nhữn
     id: 'funny',
     name: 'Truyện hài',
     icon: '😄',
-    gradient: 'linear-gradient(135deg, #ffb703, #ff8a75)',
     stories: [
       {
         id: 'f-1',
@@ -509,7 +507,6 @@ Heo Con lăn qua lăn lại trong vũng bùn, người lấm lem từ đầu đ�
     id: 'adventure',
     name: 'Truyện phiêu lưu',
     icon: '🧭',
-    gradient: 'linear-gradient(135deg, #16a672, #5fd6a4)',
     stories: [
       {
         id: 'a-1',

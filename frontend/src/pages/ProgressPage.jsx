@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import PageHeader from '../components/PageHeader.jsx';
+import Pic from '../components/Pic.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
 import ChildTopbar from '../components/ChildTopbar.jsx';
@@ -12,10 +14,10 @@ const LABEL_META = {
 };
 
 const MISSION_THEME = {
-  CONTINUE_LESSON: { label: 'TIẾP TỤC HỌC', gradient: 'linear-gradient(135deg, #6a5cf2, #9b8ffb)', icon: '📚' },
-  RECOMMENDATION: { label: 'GỢI Ý CHO BÉ', gradient: 'linear-gradient(135deg, #ff8a75, #ffb199)', icon: '💡' },
+  CONTINUE_LESSON: { label: 'Học tiếp', tint: 'sky', icon: '📚' },
+  RECOMMENDATION: { label: 'Gợi ý cho bé', tint: 'peach', icon: '💡' },
 };
-const DEFAULT_MISSION_THEME = { label: 'BÀI TIẾP THEO', gradient: 'linear-gradient(135deg, #16a672, #5fd6a4)', icon: '🚀' };
+const DEFAULT_MISSION_THEME = { label: 'Bài tiếp theo', tint: 'mint', icon: '🚀' };
 
 export default function ProgressPage() {
   const { childToken, child } = useAuth();
@@ -43,48 +45,36 @@ export default function ProgressPage() {
   if (error) return <div className="center-screen error-text">{error}</div>;
   if (!skills || !home) return <div className="center-screen">Đang tải...</div>;
 
-  const [firstMission, ...restMissions] = home.todayMissions;
-
   return (
     <div className="app-shell">
       <ChildTopbar child={child} />
-      <div className="container" style={{ maxWidth: 720 }}>
-        <div className="hero-banner mb-24">
-          <div>
-            <h2>Chào {home.child.nickname} {home.child.avatar}!</h2>
-            <p>
-              {home.child.currentStreak > 0
-                ? `Bé đang giữ chuỗi ${home.child.currentStreak} ngày học liên tiếp, cố lên nhé! 🔥`
-                : 'Hôm nay bé đã sẵn sàng chinh phục thử thách mới chưa? 🚀'}
-            </p>
+      <PageHeader tone="blue" title="Bài học hôm nay" pics={['🎯', '📚', '🚀']} width={1000}>
+        {home.child.currentStreak > 0
+          ? `${home.child.nickname} đang giữ chuỗi ${home.child.currentStreak} ngày học liên tiếp.`
+          : `${home.child.nickname} ơi, chọn một bài để bắt đầu nhé!`}
+      </PageHeader>
+      <div className="container" style={{ maxWidth: 1000 }}>
+        {home.todayMissions.length === 0 && (
+          <div className="card mb-24">
+            <p className="mt-0">Hôm nay chưa có bài gợi ý. Bé vào mục Lớp 1-5 để tự chọn bài nhé!</p>
+            <button className="btn btn-primary" onClick={() => navigate('/grades')}>Chọn bài học</button>
           </div>
-          <div className="hero-emoji">🌈</div>
+        )}
+        <div className="grid grid-3 mb-24">
+          {home.todayMissions.map((m, i) => (
+            <MissionCard key={i} mission={m} onNavigate={navigate} />
+          ))}
         </div>
 
-        <div className="card mb-24">
-          <h3 className="mt-0">🎯 Hành trình hôm nay</h3>
-          {home.todayMissions.length === 0 && <p className="muted">Chưa có nhiệm vụ nào, hãy khám phá Learning Map bên dưới!</p>}
-
-          {firstMission && <MissionCard mission={firstMission} featured onNavigate={navigate} />}
-
-          {restMissions.length > 0 && (
-            <div className="grid grid-3 mt-16">
-              {restMissions.map((m, i) => (
-                <MissionCard key={i} mission={m} onNavigate={navigate} />
-              ))}
-            </div>
-          )}
-        </div>
-
-        <h2>Tiến độ học tập của {child.nickname}</h2>
+        <h2 className="mt-40 mb-16">Tiến độ của {child.nickname}</h2>
 
         {recos.length > 0 && (
           <div className="card mb-24">
-            <h3 className="mt-0">📌 Gợi ý luyện tập</h3>
+            <h3 className="mt-0">Gợi ý luyện tập</h3>
             {recos.map((r, i) => (
               <div key={i} className="flex-between mb-8">
                 <span>{r.title}</span>
-                <span className="badge">{r.reasonCode}</span>
+                
               </div>
             ))}
           </div>
@@ -99,13 +89,13 @@ export default function ProgressPage() {
               <div key={s.skillCode} className="mb-16">
                 <div className="flex-between mb-8">
                   <strong>{s.skillName}</strong>
-                  <span className="badge" style={{ color: meta.color }}>{meta.text}</span>
+                  <span className="small" style={{ color: meta.color, fontWeight: 600 }}>{meta.text}</span>
                 </div>
                 <div className="progress-track">
                   <div className="progress-fill" style={{ width: `${s.rollingAccuracy}%` }} />
                 </div>
-                <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
-                  Độ chính xác: {s.rollingAccuracy}% · {s.samples} câu · {s.attempts} lượt làm bài
+                <div className="muted small mt-8">
+                  Đúng {s.rollingAccuracy}% trong {s.samples} câu, {s.attempts} lượt làm bài
                 </div>
               </div>
             );
@@ -116,19 +106,17 @@ export default function ProgressPage() {
   );
 }
 
-function MissionCard({ mission, featured, onNavigate }) {
+function MissionCard({ mission, onNavigate }) {
   const theme = MISSION_THEME[mission.type] || DEFAULT_MISSION_THEME;
   return (
-    <div className={`thumb-card mission-card ${featured ? 'featured mb-16' : ''}`}>
-      <div className="thumb" style={{ background: theme.gradient }}>
-        <span className="thumb-icon">{theme.icon}</span>
-      </div>
+    <div className={`thumb-card tint-${theme.tint}`}>
+      <div className="thumb"><Pic char={theme.icon} size={72} /></div>
       <div className="thumb-body">
-        <div className="muted" style={{ fontSize: 12, fontWeight: 700 }}>{theme.label}</div>
-        <div style={{ fontWeight: 700, fontSize: featured ? 20 : 15 }}>{mission.title || 'Bài học đang dở'}</div>
-        <button className="btn btn-primary btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => onNavigate(`/lessons/${mission.lessonId}`)}>
-          Vào học
-        </button>
+        <span className="muted small">{theme.label}</span>
+        <div className="thumb-title">{mission.title || 'Bài học đang dở'}</div>
+        <div className="thumb-foot">
+          <button className="btn btn-primary btn-sm" onClick={() => onNavigate(`/lessons/${mission.lessonId}`)}>Vào học</button>
+        </div>
       </div>
     </div>
   );

@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { RotateCcw, Shuffle, Timer } from 'lucide-react';
 import ChildTopbar from '../components/ChildTopbar.jsx';
+import PageHeader from '../components/PageHeader.jsx';
+import BackButton from '../components/BackButton.jsx';
+import Tile from '../components/Tile.jsx';
+import Pic from '../components/Pic.jsx';
 import { QUIZ_QUESTIONS } from '../data/quizQuestions.js';
 
 const GAMES = [
-  { id: 'memory', name: 'Nối hình giống nhau', icon: '🧩', gradient: 'linear-gradient(135deg, #6a5cf2, #9b8ffb)', ready: true },
-  { id: 'quiz', name: 'Đố vui nhanh', icon: '⏱️', gradient: 'linear-gradient(135deg, #ff8a75, #ffb199)', ready: true },
-  { id: 'dragdrop', name: 'Kéo thả sắp xếp', icon: '🧲', gradient: 'linear-gradient(135deg, #16a672, #5fd6a4)', ready: true },
+  { id: 'memory', name: 'Nối hình giống nhau', icon: '🧩', tint: 'sky', note: 'Lật thẻ, nhớ vị trí, tìm đủ cặp' },
+  { id: 'quiz', name: 'Đố vui nhanh', icon: '⏱️', tint: 'coral', note: 'Trả lời trước khi hết 10 giây' },
+  { id: 'dragdrop', name: 'Kéo thả sắp xếp', icon: '🧲', tint: 'mint', note: 'Xếp số theo thứ tự' },
 ];
 
 export default function GamesPage() {
@@ -17,35 +22,29 @@ export default function GamesPage() {
   return (
     <div className="app-shell">
       <ChildTopbar child={child} />
+      {!active && (
+        <PageHeader tone="orange" title="Chọn game để chơi" pics={['🧩', '🎮', '🏆']}>
+          Ba trò chơi ngắn luyện trí nhớ, phản xạ và tính toán.
+        </PageHeader>
+      )}
       <div className="container">
-        <h1 style={{ fontSize: 28 }}>🎮 Game vui</h1>
-        <p className="muted mb-24">Chọn một tựa game để bắt đầu chơi.</p>
-
-        <div className="grid grid-3 mb-24">
-          {GAMES.map((g) => (
-            <button
-              key={g.id}
-              className="thumb-card"
-              style={{ textAlign: 'left', border: activeId === g.id ? '2px solid var(--primary)' : undefined, cursor: 'pointer', padding: 0, opacity: g.ready ? 1 : 0.85 }}
-              onClick={() => setActiveId(g.id)}
-            >
-              <div className="thumb" style={{ background: g.gradient, position: 'relative' }}>
-                <span className="thumb-icon">{g.icon}</span>
-                {!g.ready && <span className="lesson-status" style={{ fontSize: 11, width: 'auto', padding: '2px 8px', borderRadius: 999 }}>Sắp ra mắt</span>}
-              </div>
-              <div className="thumb-body">
-                <div style={{ fontWeight: 700, fontSize: 16 }}>{g.name}</div>
-              </div>
-            </button>
-          ))}
-        </div>
+        {!active && (
+          <div className="home-tiles">
+            {GAMES.map((g) => (
+              <Tile key={g.id} tint={g.tint} title={g.name} note={g.note} pic={g.icon} size={112} onClick={() => setActiveId(g.id)} />
+            ))}
+          </div>
+        )}
 
         {active && (
-          <div className="card">
-            <h3 className="mt-0">{active.icon} {active.name}</h3>
-            {active.id === 'memory' && <MemoryMatch />}
-            {active.id === 'quiz' && <TimedQuiz />}
-            {active.id === 'dragdrop' && <DragSort />}
+          <div style={{ maxWidth: 720, margin: '0 auto' }}>
+            <BackButton onClick={() => setActiveId(null)}>Tất cả game</BackButton>
+            <div className="section-head"><h2><Pic char={active.icon} size={48} /> {active.name}</h2></div>
+            <div className="card">
+              {active.id === 'memory' && <MemoryMatch />}
+              {active.id === 'quiz' && <TimedQuiz />}
+              {active.id === 'dragdrop' && <DragSort />}
+            </div>
           </div>
         )}
       </div>
@@ -100,32 +99,23 @@ function MemoryMatch() {
     <div>
       <div className="flex-between mb-16">
         <span className="muted">Lượt lật: {moves}</span>
-        <button className="btn btn-outline btn-sm" onClick={reset}>🔄 Chơi lại</button>
+        <button className="btn btn-outline btn-sm" onClick={reset}><RotateCcw size={18} aria-hidden="true" /> Chơi lại</button>
       </div>
       {won && (
-        <div className="badge mb-16" style={{ fontSize: 15 }}>🏆 Bé đã thắng sau {moves} lượt lật! Chúc mừng!</div>
+        <div className="notice good mb-16"><Pic char="🏆" size={28} /> Chúc mừng! Bé tìm đủ các cặp sau {moves} lượt lật.</div>
       )}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10, maxWidth: 420 }}>
+      <div className="memory">
         {deck.map((card, i) => {
           const shown = card.matched || flipped.includes(i);
           return (
             <button
               key={card.id}
+              type="button"
+              className={`memory-card${shown ? ' shown' : ''}${card.matched ? ' matched' : ''}`}
+              aria-label={shown ? `Thẻ ${i + 1}: ${card.emoji}` : `Thẻ ${i + 1}, đang úp`}
               onClick={() => flip(i)}
-              style={{
-                aspectRatio: '1',
-                fontSize: 30,
-                borderRadius: 12,
-                border: '2px solid var(--border)',
-                background: shown ? 'var(--surface)' : 'var(--primary)',
-                cursor: shown ? 'default' : 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                opacity: card.matched ? 0.5 : 1,
-              }}
             >
-              {shown ? card.emoji : ''}
+              {shown && <Pic char={card.emoji} size={72} />}
             </button>
           );
         })}
@@ -187,10 +177,10 @@ function TimedQuiz() {
   if (done) {
     const emoji = score >= questions.length * 0.8 ? '🏆' : score >= questions.length * 0.5 ? '🎉' : '💪';
     return (
-      <div style={{ textAlign: 'center' }}>
-        <div style={{ fontSize: 48 }}>{emoji}</div>
+      <div className="text-center">
+        <Pic char={emoji} size={112} />
         <h3>Bé trả lời đúng {score}/{questions.length} câu!</h3>
-        <button className="btn btn-primary" onClick={replay}>🔄 Chơi lại</button>
+        <button className="btn btn-primary" onClick={replay}><RotateCcw size={18} aria-hidden="true" /> Chơi lại</button>
       </div>
     );
   }
@@ -200,15 +190,15 @@ function TimedQuiz() {
   return (
     <div>
       <div className="flex-between mb-8">
-        <span className="muted">Câu {step + 1}/{questions.length} · Điểm: {score}</span>
-        <span className="muted">⏱ {secondsLeft}s</span>
+        <span className="muted">Câu {step + 1}/{questions.length}, đúng {score}</span>
+        <span className="muted"><Timer size={18} style={{ verticalAlign: '-3px' }} aria-hidden="true" /> {secondsLeft} giây</span>
       </div>
-      <div style={{ height: 6, background: 'var(--border)', borderRadius: 999, overflow: 'hidden', marginBottom: 16 }}>
+      <div style={{ height: 10, background: '#dfeaf6', borderRadius: 999, overflow: 'hidden', marginBottom: 20 }}>
         <div
           style={{
             height: '100%',
             width: `${pct}%`,
-            background: secondsLeft <= 3 ? '#e5484d' : 'var(--primary)',
+            background: secondsLeft <= 3 ? 'var(--danger)' : 'var(--primary)',
             transition: 'width 1s linear',
           }}
         />
@@ -222,7 +212,7 @@ function TimedQuiz() {
           return (
             <button
               key={opt}
-              className={`btn btn-sm ${showResult ? (isCorrect ? 'btn-success' : 'btn-danger') : 'btn-outline'}`}
+              className={`btn ${showResult ? (isCorrect ? 'btn-success' : 'btn-danger') : 'btn-outline'}`}
               onClick={() => lockAnswer(i)}
               disabled={picked !== null}
               style={{ textAlign: 'left' }}
@@ -232,7 +222,7 @@ function TimedQuiz() {
           );
         })}
       </div>
-      {picked === -1 && <p className="muted mt-16">⏰ Hết giờ! Đáp án đúng: {q.options[q.answerIndex]}</p>}
+      {picked === -1 && <p className="muted mt-16">Hết giờ! Đáp án đúng là: {q.options[q.answerIndex]}</p>}
     </div>
   );
 }
@@ -327,11 +317,11 @@ function DragSort() {
 
   if (finished) {
     return (
-      <div style={{ textAlign: 'center' }}>
-        <div style={{ fontSize: 48 }}>🏆</div>
+      <div className="text-center">
+        <Pic char="🏆" size={112} />
         <h3>Bé đã hoàn thành cả {SORT_ROUNDS} vòng sắp xếp!</h3>
         <p className="muted">Tổng số lượt kéo thả: {moves}</p>
-        <button className="btn btn-primary" onClick={replay}>🔄 Chơi lại</button>
+        <button className="btn btn-primary" onClick={replay}><RotateCcw size={18} aria-hidden="true" /> Chơi lại</button>
       </div>
     );
   }
@@ -341,52 +331,37 @@ function DragSort() {
   return (
     <div>
       <div className="flex-between mb-8">
-        <span className="muted">Vòng {roundIndex + 1}/{SORT_ROUNDS} · Lượt: {moves}</span>
-        <button className="btn btn-outline btn-sm" onClick={() => loadRound(roundIndex)}>🔀 Xáo lại</button>
+        <span className="muted">Vòng {roundIndex + 1}/{SORT_ROUNDS}, đã đổi {moves} lần</span>
+        <button className="btn btn-outline btn-sm" onClick={() => loadRound(roundIndex)}><Shuffle size={18} aria-hidden="true" /> Xáo lại</button>
       </div>
       <h3 className="mt-0">Sắp xếp các số theo thứ tự {round.ascending ? 'từ bé đến lớn' : 'từ lớn đến bé'}</h3>
       <p className="muted" style={{ fontSize: 13 }}>Kéo thả (hoặc chạm 2 ô) để đổi chỗ hai số cho nhau.</p>
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
+      <div className="sort-row">
         {slots.map((val, i) => {
-          const isSelected = selectedIdx === i;
-          const status = checkResult ? (checkResult[i] ? 'correct' : 'wrong') : null;
+          const status = checkResult ? (checkResult[i] ? ' correct' : ' wrong') : '';
           return (
             <div
               key={i}
+              role="button"
+              tabIndex={0}
               draggable
               onDragStart={() => setDragIdx(i)}
               onDragOver={(e) => e.preventDefault()}
               onDrop={() => handleDrop(i)}
               onClick={() => handleClickSlot(i)}
-              style={{
-                width: 64,
-                height: 64,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 22,
-                fontWeight: 800,
-                borderRadius: 12,
-                cursor: 'grab',
-                userSelect: 'none',
-                border: isSelected
-                  ? '3px solid var(--primary)'
-                  : status === 'correct'
-                    ? '3px solid #16a672'
-                    : status === 'wrong'
-                      ? '3px solid #e5484d'
-                      : '2px solid var(--border)',
-                background: status === 'correct' ? '#e6f7ef' : status === 'wrong' ? '#fdeaea' : 'var(--surface)',
-              }}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleClickSlot(i); } }}
+              className={`sort-slot${status}${selectedIdx === i ? ' selected' : ''}`}
             >
               {val}
             </div>
           );
         })}
       </div>
-      <button className="btn btn-primary" onClick={check}>✅ Kiểm tra</button>
-      {allCorrect && <span className="badge" style={{ marginLeft: 12 }}>🎉 Chính xác!</span>}
-      {checkResult && !allCorrect && <span className="muted" style={{ marginLeft: 12 }}>Còn sai vài ô, thử lại nhé!</span>}
+      <div className="flex gap-12" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
+        <button className="btn btn-primary" onClick={check}>Kiểm tra</button>
+        {allCorrect && <span className="badge badge-success">Chính xác!</span>}
+        {checkResult && !allCorrect && <span className="muted">Còn sai vài ô, thử lại nhé!</span>}
+      </div>
     </div>
   );
 }

@@ -7,8 +7,10 @@ export default function Matching({ content, value, onChange, feedback }) {
   const pairedRightIds = new Set(pairs.map((p) => p.right_id));
   const pairedLeftIds = new Set(pairs.map((p) => p.left_id));
 
-  function rightIdFor(leftId) {
-    return pairs.find((p) => p.left_id === leftId)?.right_id;
+  // Hai mục đã nối với nhau mang cùng một số để bé nhìn ra cặp.
+  function pairNumber(itemId, side) {
+    const i = pairs.findIndex((p) => p[side] === itemId);
+    return i === -1 ? null : <span className="badge" style={{ float: 'right' }}>{i + 1}</span>;
   }
 
   function handleLeftClick(leftId) {
@@ -26,9 +28,9 @@ export default function Matching({ content, value, onChange, feedback }) {
   }
 
   return (
-    <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+    <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: 16 }}>
       <div>
-        <div className="muted mb-8" style={{ fontSize: 12, fontWeight: 700 }}>CỘT A</div>
+        <div className="label">Cột A</div>
         {content.left_items.map((item) => (
           <button
             key={item.id}
@@ -38,12 +40,12 @@ export default function Matching({ content, value, onChange, feedback }) {
             onClick={() => handleLeftClick(item.id)}
             disabled={!!feedback}
           >
-            {item.text} {pairedLeftIds.has(item.id) ? '🔗' : ''}
+            {item.text} {pairNumber(item.id, 'left_id')}
           </button>
         ))}
       </div>
       <div>
-        <div className="muted mb-8" style={{ fontSize: 12, fontWeight: 700 }}>CỘT B</div>
+        <div className="label">Cột B</div>
         {content.right_items.map((item) => (
           <button
             key={item.id}
@@ -53,7 +55,7 @@ export default function Matching({ content, value, onChange, feedback }) {
             onClick={() => handleRightClick(item.id)}
             disabled={!!feedback}
           >
-            {item.text} {pairedRightIds.has(item.id) ? '🔗' : ''}
+            {item.text} {pairNumber(item.id, 'right_id')}
           </button>
         ))}
       </div>

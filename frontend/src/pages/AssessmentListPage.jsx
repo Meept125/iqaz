@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
 import ChildTopbar from '../components/ChildTopbar.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 
 // UC-07: bảng nhóm tuổi + số câu/thời gian đề xuất (BR-IQ-*) - không phải chẩn đoán y khoa/tâm lý.
 const AGE_GROUPS = [
@@ -27,6 +28,9 @@ export default function AssessmentListPage() {
     api.listAssessments(childToken).then((d) => setAssessments(d.assessments)).catch((err) => setError(err.message));
   }, [childToken]);
 
+  // Số câu lấy theo đề thật trên máy chủ; bảng AGE_GROUPS chỉ dùng khi chưa tải được.
+  const questionCount = (g) => assessments?.find((a) => a.age_band === g.band)?.total_questions ?? g.questions;
+
   async function handleStart() {
     if (!selected) return;
     setNotice('');
@@ -50,69 +54,28 @@ export default function AssessmentListPage() {
   return (
     <div className="app-shell">
       <ChildTopbar child={child} />
-      <div className="container" style={{ maxWidth: 900 }}>
-        <h1 style={{ fontSize: 28 }}>🧠 Cùng Test IQ nhé</h1>
-        <p className="muted mb-24">Kết quả là hồ sơ tư duy tham khảo, không phải chẩn đoán y khoa hay tâm lý học.</p>
+      <PageHeader tone="coral" title="Cùng làm Test IQ nhé" pics={['🧠', '🧩', '🎯']}>
+        Kết quả là hồ sơ tư duy tham khảo, không phải chẩn đoán y khoa hay tâm lý học.
+      </PageHeader>
+      <div className="container tone-coral" style={{ maxWidth: 960 }}>
         {error && <div className="error-text mb-16">{error}</div>}
 
-        <div className="card" style={{ display: 'flex', gap: 0, overflow: 'hidden', padding: 0 }}>
-          <div
-            style={{
-              flex: '0 0 40%',
-              minHeight: 260,
-              background: 'linear-gradient(135deg, var(--primary) 0%, #8f7ff5 55%, var(--coral) 130%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 96,
-            }}
-          >
-            🧠✨
-          </div>
-          <div style={{ flex: 1, padding: 26 }}>
-            <h2 className="mt-0">Sẵn sàng cho {selected ? selected.questions : '...'} câu hỏi?</h2>
-            <p className="muted">Chọn nhóm tuổi phù hợp để bắt đầu:</p>
-
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
-                <thead>
-                  <tr style={{ textAlign: 'left', color: 'var(--text-muted)' }}>
-                    <th style={{ padding: '8px 6px' }}>Độ tuổi</th>
-                    <th style={{ padding: '8px 6px' }}>Số câu</th>
-                    <th style={{ padding: '8px 6px' }}>⏱ Thời gian</th>
-                    <th style={{ padding: '8px 6px' }}>TB/câu</th>
-                    <th style={{ padding: '8px 6px' }}>Mức độ</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {AGE_GROUPS.map((g) => (
-                    <tr
-                      key={g.label}
-                      onClick={() => setSelected(g)}
-                      style={{
-                        cursor: 'pointer',
-                        borderTop: '1px solid var(--border)',
-                        background: selected?.label === g.label ? '#efeeff' : 'transparent',
-                      }}
-                    >
-                      <td style={{ padding: '10px 6px', fontWeight: 700 }}>{g.label}</td>
-                      <td style={{ padding: '10px 6px' }}>{g.questions} câu</td>
-                      <td style={{ padding: '10px 6px', fontWeight: 700 }}>{g.minutes} phút</td>
-                      <td style={{ padding: '10px 6px' }}>{g.perQuestion}</td>
-                      <td style={{ padding: '10px 6px' }}>{g.level}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {notice && <div className="badge mt-16">{notice}</div>}
-
-            <button className="btn btn-primary mt-16" disabled={!selected || busy} onClick={handleStart}>
-              {busy ? 'Đang chuẩn bị...' : 'Bắt đầu'}
+        <h2 className="mb-16">Bé mấy tuổi?</h2>
+        <div className="grid grid-3 mb-24">
+          {AGE_GROUPS.map((g) => (
+            <button key={g.label} type="button" className="choice" aria-pressed={selected?.label === g.label} onClick={() => { setSelected(g); setNotice(''); }}>
+              <span className="tile-title">{g.label} tuổi</span>
+              <small style={{ fontSize: 15 }}>{questionCount(g)} câu, khoảng {g.minutes} phút</small>
+              <small style={{ fontSize: 15 }}>Mức độ: {g.level.toLowerCase()}</small>
             </button>
-          </div>
+          ))}
         </div>
+
+        {notice && <div className="notice hint mb-16">{notice}</div>}
+
+        <button className="btn btn-primary" disabled={!selected || busy} onClick={handleStart}>
+          {busy ? 'Đang chuẩn bị...' : selected ? `Bắt đầu bài ${selected.label} tuổi` : 'Chọn tuổi để bắt đầu'}
+        </button>
       </div>
     </div>
   );

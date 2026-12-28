@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { Plus } from 'lucide-react';
+import Pic from '../components/Pic.jsx';
+import StaffTopbar from '../components/StaffTopbar.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
 
@@ -49,36 +52,34 @@ export default function ChildSelectPage() {
 
   return (
     <div className="app-shell">
-      <div className="topbar">
-        <div className="brand">🎈 IQAZ Kids</div>
-        <div className="flex gap-12" style={{ alignItems: 'center' }}>
-          <span className="muted">{user?.email}</span>
-          <button className="btn btn-ghost btn-sm" onClick={logout}>Đăng xuất</button>
-        </div>
-      </div>
-      <div className="container">
-        <h2>Chọn hồ sơ của bé</h2>
+      <StaffTopbar home="/children" role="Phụ huynh" email={user?.email} onLogout={logout}>
+        <Link to="/parent" className="nav-item tone-blue">Báo cáo học tập</Link>
+        <Link to="/children" className="nav-item tone-blue active">Hồ sơ của bé</Link>
+      </StaffTopbar>
+      <div className="container" style={{ maxWidth: 960 }}>
+        <h1 className="mb-24">Hôm nay ai học?</h1>
         <div className="grid grid-3 mb-24">
           {children.map((c) => (
-            <div key={c.id} className="card-sm" style={{ border: '2px solid var(--border)', textAlign: 'center' }}>
-              <div style={{ fontSize: 48 }}>{c.avatar || '🙂'}</div>
-              <div style={{ fontWeight: 700, fontSize: 18 }}>{c.nickname}</div>
-              <div className="muted mb-16">Lớp {c.grade ?? '-'} · Level {c.level}</div>
+            <div key={c.id} className="card text-center">
+              <span className="avatar lg"><Pic char={c.avatar} size={80} /></span>
+              <h2 className="mt-16" style={{ marginBottom: 2 }}>{c.nickname}</h2>
+              <div className="muted mb-16">Lớp {c.grade ?? '-'}, cấp {c.level}</div>
               <button className="btn btn-primary btn-block" onClick={() => handleSelect(c.id)}>Vào học</button>
             </div>
           ))}
           <button
             className="card-sm"
-            style={{ border: '2px dashed var(--border)', cursor: 'pointer', minHeight: 140 }}
+            style={{ border: '2px dashed #b9d3ee', borderRadius: 20, cursor: 'pointer', minHeight: 160, fontSize: 16, fontWeight: 600, color: 'var(--primary-dark)' }}
             onClick={() => setShowForm((s) => !s)}
           >
-            + Thêm hồ sơ trẻ
+            <Plus size={28} aria-hidden="true" style={{ display: 'block', margin: '0 auto 6px' }} />
+            Thêm hồ sơ của bé
           </button>
         </div>
 
         {showForm && (
           <div className="card" style={{ maxWidth: 420 }}>
-            <h3 className="mt-0">Tạo hồ sơ trẻ mới</h3>
+            <h3 className="mt-0">Tạo hồ sơ mới</h3>
             <form onSubmit={handleCreate}>
               <div className="field">
                 <label className="label">Biệt danh</label>
@@ -89,16 +90,18 @@ export default function ChildSelectPage() {
                 <input className="input" type="number" min={0} max={5} value={grade} onChange={(e) => setGrade(e.target.value)} />
               </div>
               <div className="field">
-                <label className="label">Avatar</label>
+                <label className="label">Hình đại diện</label>
                 <div className="pill-list">
                   {AVATARS.map((a) => (
                     <button
                       type="button"
                       key={a}
                       className={`pill ${avatar === a ? 'selected' : ''}`}
+                      aria-label={`Hình ${a}`}
+                      aria-pressed={avatar === a}
                       onClick={() => setAvatar(a)}
                     >
-                      {a}
+                      <Pic char={a} size={36} />
                     </button>
                   ))}
                 </div>

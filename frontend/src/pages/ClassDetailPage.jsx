@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import BackButton from '../components/BackButton.jsx';
+import Pic from '../components/Pic.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
 import TeacherTopbar from '../components/TeacherTopbar.jsx';
@@ -33,23 +35,23 @@ export default function ClassDetailPage() {
     <div className="app-shell">
       <TeacherTopbar />
       <div className="container">
-        <Link to="/teacher" className="muted">← Tất cả lớp học</Link>
-        <div className="flex-between mt-8 mb-16">
-          <h2 style={{ margin: 0 }}>{cls?.name || 'Lớp học'}</h2>
-          {cls && <span className="badge">Mã tham gia: {cls.join_code}</span>}
+        <BackButton to="/teacher">Tất cả lớp học</BackButton>
+        <div className="section-head">
+          <h1 style={{ margin: 0, fontSize: 36 }}>{cls?.name || 'Lớp học'}</h1>
+          {cls && <span className="badge">Mã tham gia <strong>{cls.join_code}</strong></span>}
         </div>
-        {message && <div className="badge mb-16">{message}</div>}
+        {message && <div className="notice good mb-16" role="status">{message}</div>}
         {error && <div className="error-text mb-16">{error}</div>}
 
         <div className="grid grid-2 mb-24">
           <div className="card">
-            <h3 className="mt-0">👦 Học sinh trong lớp ({members.length})</h3>
+            <h3 className="mt-0">Học sinh trong lớp ({members.length})</h3>
             {members.length === 0 && <p className="muted">Chưa có học sinh nào. Chia sẻ mã <b>{cls?.join_code}</b> để học sinh tham gia.</p>}
             <div className="flex-col gap-8">
               {members.map((m) => (
-                <div key={m.id} className="card-sm" style={{ border: '2px solid var(--border)' }}>
-                  <span style={{ fontSize: 20, marginRight: 8 }}>{m.avatar || '🙂'}</span>
-                  <b>{m.nickname}</b> <span className="muted">· Lớp {m.grade ?? '-'}</span>
+                <div key={m.id} className="card-sm flex gap-12" style={{ alignItems: 'center', padding: 12 }}>
+                  <span className="avatar"><Pic char={m.avatar} size={30} /></span>
+                  <b>{m.nickname}</b> <span className="muted">Lớp {m.grade ?? '-'}</span>
                 </div>
               ))}
             </div>
@@ -65,7 +67,7 @@ export default function ClassDetailPage() {
         </div>
 
         <div className="card">
-          <h3 className="mt-0">📚 Bài tập đã giao</h3>
+          <h3 className="mt-0">Bài tập đã giao</h3>
           {assignments.length === 0 && <p className="muted">Chưa giao bài tập nào cho lớp này.</p>}
           <div style={{ overflowX: 'auto' }}>
             <table className="admin-table">
@@ -116,7 +118,7 @@ function CreateAssignmentPanel({ token, classId, exercises, onCreated, onError }
 
   return (
     <div className="card">
-      <h3 className="mt-0">📤 Giao bài tập mới</h3>
+      <h3 className="mt-0">Giao bài tập mới</h3>
       {exercises.length === 0 ? (
         <p className="muted">
           Bạn chưa có đề nào có câu hỏi. Vào <Link to="/teacher">Đề của tôi</Link> để tạo đề và thêm câu hỏi trước.

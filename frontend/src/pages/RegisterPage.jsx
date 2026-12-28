@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import AuthLayout from '../components/AuthLayout.jsx';
+import Pic from '../components/Pic.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const ROLES = [
-  { value: 'STUDENT', label: '🧒 Học sinh', hint: 'Tự học, tham gia lớp và làm bài tập được giao' },
-  { value: 'TEACHER', label: '👩‍🏫 Thầy giáo', hint: 'Mở lớp, up đề và giao bài tập' },
-  { value: 'PARENT', label: '👨‍👩‍👧 Phụ huynh', hint: 'Quản lý hồ sơ và theo dõi tiến độ của con' },
+  { value: 'STUDENT', pic: '🎓', label: 'Học sinh', hint: 'Tự học, tham gia lớp và làm bài tập được giao' },
+  { value: 'TEACHER', pic: '🏫', label: 'Giáo viên', hint: 'Mở lớp, tải đề lên và giao bài tập' },
+  { value: 'PARENT', pic: '🏡', label: 'Phụ huynh', hint: 'Quản lý hồ sơ và theo dõi tiến độ của con' },
 ];
 
 export default function RegisterPage() {
@@ -41,32 +43,22 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="center-screen">
-      <div className="card" style={{ maxWidth: 440, width: '100%' }}>
-        <div className="flex" style={{ alignItems: 'center', gap: 10, marginBottom: 8 }}>
-          <img src="/logo-icon.png" alt="" style={{ height: 36 }} />
-          <h1 style={{ margin: 0, color: 'var(--primary)' }}>Tạo tài khoản IQAZ Kids</h1>
-        </div>
-
+    <AuthLayout>
+        <h1>Tạo tài khoản</h1>
         <div className="field">
-          <label className="label">Bạn là</label>
-          <div className="grid grid-3" style={{ gap: 8 }}>
+          <span className="label">Bạn là</span>
+          <div className="flex-col gap-8">
             {ROLES.map((r) => (
               <button
                 type="button"
                 key={r.value}
-                className={`card-sm ${role === r.value ? '' : ''}`}
-                style={{
-                  border: role === r.value ? '2px solid var(--primary)' : '2px solid var(--border)',
-                  background: role === r.value ? '#eef0fe' : 'white',
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  padding: 12,
-                }}
+                className="choice flex gap-12"
+                style={{ alignItems: 'center' }}
+                aria-pressed={role === r.value}
                 onClick={() => setRole(r.value)}
               >
-                <div style={{ fontWeight: 700 }}>{r.label}</div>
-                <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>{r.hint}</div>
+                <Pic char={r.pic} size={40} />
+                <span><strong>{r.label}</strong><small>{r.hint}</small></span>
               </button>
             ))}
           </div>
@@ -103,7 +95,6 @@ export default function RegisterPage() {
         <p className="text-center mt-16 muted">
           Đã có tài khoản? <Link to="/login">Đăng nhập</Link>
         </p>
-      </div>
-    </div>
+    </AuthLayout>
   );
 }

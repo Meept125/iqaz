@@ -1,8 +1,14 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { Heart } from 'lucide-react';
 import ChildTopbar from '../components/ChildTopbar.jsx';
+import PageHeader from '../components/PageHeader.jsx';
+import BackButton from '../components/BackButton.jsx';
+import Tile from '../components/Tile.jsx';
+import Pic from '../components/Pic.jsx';
 import { STORY_TOPICS } from '../data/stories.js';
 
+const TINTS = ['yellow', 'sky', 'coral', 'mint', 'peach'];
 const ALL_STORIES = STORY_TOPICS.flatMap((t) => t.stories.map((s) => ({ ...s, topicId: t.id, topicName: t.name })));
 
 function lsKey(childId, name) {
@@ -53,22 +59,24 @@ export default function StoriesPage() {
   }
 
   if (story) {
+    const liked = favorites.includes(story.id);
     return (
       <div className="app-shell">
         <ChildTopbar child={child} />
-        <div className="container" style={{ maxWidth: 640 }}>
-          <button className="btn btn-ghost btn-sm mb-16" onClick={() => setStoryId(null)}>← Quay lại</button>
-          <div className="card">
-            <div style={{ fontSize: 56, textAlign: 'center' }}>{story.cover}</div>
-            <div className="flex-between">
-              <h2 className="mt-0" style={{ marginBottom: 0 }}>{story.title}</h2>
-              <button className="btn btn-ghost btn-sm" onClick={() => toggleFavorite(story.id)}>
-                {favorites.includes(story.id) ? '❤️ Đã thích' : '🤍 Yêu thích'}
+        <div className="container">
+          <article className="reader">
+            <BackButton onClick={() => setStoryId(null)} />
+            <div className="reader-cover"><Pic char={story.cover} size={144} /></div>
+            <h1>{story.title}</h1>
+            <div className="section-head">
+              <span className="muted">{story.topicName}, đọc khoảng {story.minutes} phút</span>
+              <button className="btn btn-outline btn-sm" aria-pressed={liked} onClick={() => toggleFavorite(story.id)}>
+                <Heart size={18} fill={liked ? '#e8354f' : 'none'} color={liked ? '#e8354f' : 'currentColor'} aria-hidden="true" />
+                {liked ? 'Đã thích' : 'Yêu thích'}
               </button>
             </div>
-            <p className="muted" style={{ fontSize: 13 }}>⏱ {story.minutes} phút đọc · {story.topicName}</p>
-            <div style={{ whiteSpace: 'pre-line', lineHeight: 1.7, fontSize: 16 }}>{story.content}</div>
-          </div>
+            <div className="reader-body">{story.content}</div>
+          </article>
         </div>
       </div>
     );
@@ -77,58 +85,52 @@ export default function StoriesPage() {
   return (
     <div className="app-shell">
       <ChildTopbar child={child} />
+      {!topic && (
+        <PageHeader tone="yellow" title="Hôm nay đọc truyện gì?" pics={['🏰', '📖', '🐢']}>
+          Truyện ngắn vài phút, hợp để đọc trước giờ đi ngủ.
+        </PageHeader>
+      )}
       <div className="container">
-        <h1 style={{ fontSize: 28 }}>📚 Truyện online</h1>
-        <p className="muted mb-24">Chọn một chủ đề truyện để bắt đầu đọc.</p>
-
-        {(reading.length > 0 || favorites.length > 0) && (
-          <div className="grid grid-2 mb-24">
-            <StoryShelf title="📖 Đang đọc dở" ids={reading} onOpen={openStory} emptyText="Chưa có truyện nào đang đọc." />
-            <StoryShelf title="❤️ Truyện yêu thích" ids={favorites} onOpen={openStory} emptyText="Chưa có truyện yêu thích." />
-          </div>
-        )}
-
         {!topic && (
-          <div className="grid grid-3">
-            {STORY_TOPICS.map((t) => (
-              <button
-                key={t.id}
-                className="thumb-card"
-                style={{ textAlign: 'left', cursor: 'pointer', padding: 0 }}
-                onClick={() => setTopicId(t.id)}
-              >
-                <div className="thumb" style={{ background: t.gradient }}>
-                  <span className="thumb-icon">{t.icon}</span>
-                </div>
-                <div className="thumb-body">
-                  <div style={{ fontWeight: 700, fontSize: 17 }}>{t.name}</div>
-                  <div className="muted" style={{ fontSize: 12 }}>{t.stories.length} truyện</div>
-                </div>
-              </button>
-            ))}
-          </div>
+          <>
+            <div className="grid grid-3 tiles mb-24">
+              {STORY_TOPICS.map((t, i) => (
+                <Tile key={t.id} index={i + 1} title={t.name} note={`${t.stories.length} truyện`} pic={t.icon} onClick={() => setTopicId(t.id)} />
+              ))}
+            </div>
+            {(reading.length > 0 || favorites.length > 0) && (
+              <div className="grid grid-2">
+                <StoryShelf title="Đọc gần đây" ids={reading} onOpen={openStory} emptyText="Truyện bé mở sẽ hiện ở đây." />
+                <StoryShelf title="Truyện yêu thích" ids={favorites} onOpen={openStory} emptyText="Bấm hình trái tim ở truyện bé thích để lưu vào đây." />
+              </div>
+            )}
+          </>
         )}
 
         {topic && (
           <>
-            <button className="btn btn-ghost btn-sm mb-16" onClick={() => setTopicId(null)}>← Tất cả chủ đề</button>
-            <h2 className="mt-0">{topic.icon} {topic.name}</h2>
-            <div className="grid grid-3">
-              {topic.stories.map((s) => (
-                <div key={s.id} className="card-sm" style={{ border: '2px solid var(--border)' }}>
-                  <button
-                    onClick={() => openStory({ ...s, topicId: topic.id, topicName: topic.name })}
-                    style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', width: '100%', textAlign: 'center' }}
-                  >
-                    <div style={{ fontSize: 40 }}>{s.cover}</div>
-                    <div style={{ fontWeight: 700 }}>{s.title}</div>
-                    <div className="muted" style={{ fontSize: 12 }}>⏱ {s.minutes} phút</div>
-                  </button>
-                  <button className="btn btn-ghost btn-sm mt-8 btn-block" onClick={() => toggleFavorite(s.id)}>
-                    {favorites.includes(s.id) ? '❤️ Đã thích' : '🤍 Thích'}
-                  </button>
-                </div>
-              ))}
+            <BackButton onClick={() => setTopicId(null)}>Tất cả thể loại</BackButton>
+            <div className="section-head">
+              <h2><Pic char={topic.icon} size={52} /> {topic.name}</h2>
+            </div>
+            <div className="grid grid-3 words">
+              {topic.stories.map((s, i) => {
+                const liked = favorites.includes(s.id);
+                return (
+                  <div key={s.id} className={`story-card tint-${TINTS[i % TINTS.length]}`}>
+                    <button type="button" className="story-open" onClick={() => openStory({ ...s, topicId: topic.id, topicName: topic.name })}>
+                      <span className="story-cover"><Pic char={s.cover} size={84} /></span>
+                      <span className="story-meta" style={{ display: 'block' }}>
+                        <strong>{s.title}</strong>
+                        <span className="muted small">{s.minutes} phút</span>
+                      </span>
+                    </button>
+                    <button type="button" className={`heart${liked ? ' on' : ''}`} aria-pressed={liked} aria-label={`Yêu thích truyện ${s.title}`} onClick={() => toggleFavorite(s.id)}>
+                      <Heart size={22} aria-hidden="true" />
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </>
         )}
@@ -140,22 +142,14 @@ export default function StoriesPage() {
 function StoryShelf({ title, ids, onOpen, emptyText }) {
   const items = ids.map((id) => ALL_STORIES.find((s) => s.id === id)).filter(Boolean);
   return (
-    <div className="card-sm" style={{ border: '2px solid var(--border)' }}>
-      <div style={{ fontWeight: 700, marginBottom: 8 }}>{title}</div>
-      {items.length === 0 && <p className="muted" style={{ fontSize: 13 }}>{emptyText}</p>}
-      <div className="flex-col gap-8">
-        {items.map((s) => (
-          <button
-            key={s.id}
-            onClick={() => onOpen(s)}
-            className="flex-between"
-            style={{ background: 'none', border: 'none', cursor: 'pointer', width: '100%', padding: '4px 0' }}
-          >
-            <span>{s.cover} {s.title}</span>
-            <span className="muted" style={{ fontSize: 12 }}>{s.topicName}</span>
-          </button>
-        ))}
-      </div>
+    <div className="card">
+      <h3>{title}</h3>
+      {items.length === 0 && <p className="muted small">{emptyText}</p>}
+      {items.map((s) => (
+        <button key={s.id} type="button" onClick={() => onOpen(s)} className="shelf-row">
+          <Pic char={s.cover} size={32} /> {s.title}
+        </button>
+      ))}
     </div>
   );
 }

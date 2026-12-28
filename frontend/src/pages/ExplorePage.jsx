@@ -1,7 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { Check, Volume2 } from 'lucide-react';
 import ChildTopbar from '../components/ChildTopbar.jsx';
+import PageHeader from '../components/PageHeader.jsx';
+import BackButton from '../components/BackButton.jsx';
+import Tile from '../components/Tile.jsx';
+import Pic from '../components/Pic.jsx';
 import { EXPLORE_TOPICS, speak } from '../data/exploreTopics.js';
+
+const SUBTOPIC_TINTS = ['sky', 'yellow', 'mint', 'coral', 'peach'];
 
 function completedKey(childId) {
   return `iqaz.explore.completed.${childId || 'anon'}`;
@@ -45,8 +52,8 @@ export default function ExplorePage() {
     return (
       <div className="app-shell">
         <ChildTopbar child={child} />
-        <div className="container" style={{ maxWidth: 640 }}>
-          <button className="btn btn-ghost btn-sm mb-16" onClick={() => setQuizFor(null)}>← Quay lại</button>
+        <div className="container tone-blue" style={{ maxWidth: 720 }}>
+          <BackButton onClick={() => setQuizFor(null)} />
           <SubtopicQuiz
             subtopic={quizFor.subtopic}
             onFinish={() => {
@@ -62,68 +69,68 @@ export default function ExplorePage() {
   return (
     <div className="app-shell">
       <ChildTopbar child={child} />
+      {!topic && (
+        <PageHeader tone="blue" title="Nhìn, nghe và chọn nhé!" pics={['🦁', '🍎', '🚗']}>
+          Khám phá thế giới xung quanh qua hình ảnh và âm thanh, dành cho các bé chưa biết đọc.
+        </PageHeader>
+      )}
       <div className="container">
-        <h1 style={{ fontSize: 28 }}>👀 Nhìn, nghe và chọn nhé!</h1>
-        <p className="muted mb-24">Khám phá thế giới xung quanh qua hình ảnh và âm thanh - dành cho các bé chưa biết đọc.</p>
-
         {!topic && (
-          <div className="grid grid-3">
-            {EXPLORE_TOPICS.map((t) => (
-              <button
+          <div className="grid grid-3 tiles">
+            {EXPLORE_TOPICS.map((t, i) => (
+              <Tile
                 key={t.id}
-                className="thumb-card"
-                style={{ textAlign: 'left', cursor: 'pointer', padding: 0 }}
+                index={i}
+                title={t.name}
+                note={`${t.subtopics.length} chủ đề nhỏ`}
+                pic={t.icon}
                 onClick={() => setTopicId(t.id)}
-              >
-                <div className="thumb" style={{ background: t.gradient }}>
-                  <span className="thumb-icon">{t.icon}</span>
-                </div>
-                <div className="thumb-body">
-                  <div style={{ fontWeight: 700, fontSize: 17 }}>{t.name}</div>
-                  <div className="muted" style={{ fontSize: 12 }}>{t.subtopics.length} chủ đề nhỏ</div>
-                </div>
-              </button>
+              />
             ))}
           </div>
         )}
 
         {topic && !subtopic && (
           <>
-            <button className="btn btn-ghost btn-sm mb-16" onClick={() => setTopicId(null)}>← Tất cả chủ đề</button>
-            <h2 className="mt-0">{topic.icon} {topic.name}</h2>
+            <BackButton onClick={() => setTopicId(null)}>Tất cả chủ đề</BackButton>
+            <div className="section-head">
+              <h2><Pic char={topic.icon} size={52} /> {topic.name}</h2>
+            </div>
             <div className="grid grid-3">
-              {topic.subtopics.map((s) => {
-                const done = completed.has(s.id);
-                return (
-                  <div key={s.id} className="card-sm" style={{ border: '2px solid var(--border)' }}>
-                    <button
-                      onClick={() => setSubtopicId(s.id)}
-                      style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', width: '100%', textAlign: 'left' }}
-                    >
-                      <div className="flex-between">
-                        <div style={{ fontWeight: 700 }}>{s.name}</div>
-                        {done && <span title="Đã kiểm tra">✅</span>}
-                      </div>
-                      <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>{s.words.length} từ mới</div>
+              {topic.subtopics.map((s, i) => (
+                <div key={s.id} className={`card subtopic tint-${SUBTOPIC_TINTS[i % SUBTOPIC_TINTS.length]}`}>
+                  <button type="button" className="subtopic-open" onClick={() => setSubtopicId(s.id)}>
+                    <span className="subtopic-pics">
+                      {s.words.slice(0, 3).map((w) => <Pic key={w.text} char={w.display} size={52} />)}
+                    </span>
+                    <span className="tile-title">{s.name}</span>
+                    <span className="tile-note" style={{ display: 'block' }}>{s.words.length} từ mới</span>
+                  </button>
+                  <div className="subtopic-foot">
+                    <button type="button" className="btn btn-outline btn-sm" onClick={() => setQuizFor({ topic, subtopic: s })}>
+                      Kiểm tra
                     </button>
-                    <button className="btn btn-outline btn-sm mt-8" onClick={() => setQuizFor({ topic, subtopic: s })}>
-                      📝 Kiểm tra
-                    </button>
+                    {completed.has(s.id) && (
+                      <span className="badge badge-success"><Check size={16} aria-hidden="true" /> Đã xong</span>
+                    )}
                   </div>
-                );
-              })}
+                </div>
+              ))}
             </div>
           </>
         )}
 
         {topic && subtopic && (
           <>
-            <button className="btn btn-ghost btn-sm mb-16" onClick={() => setSubtopicId(null)}>← {topic.name}</button>
-            <div className="flex-between mb-16">
-              <h2 className="mt-0" style={{ marginBottom: 0 }}>{subtopic.name}</h2>
-              <button className="btn btn-primary btn-sm" onClick={() => setQuizFor({ topic, subtopic })}>📝 Kiểm tra chủ đề này</button>
+            <BackButton onClick={() => setSubtopicId(null)}>{topic.name}</BackButton>
+            <div className="section-head">
+              <div>
+                <h2>{subtopic.name}</h2>
+                <span className="muted">Chạm vào hình để nghe đọc.</span>
+              </div>
+              <button className="btn btn-primary" onClick={() => setQuizFor({ topic, subtopic })}>Kiểm tra chủ đề này</button>
             </div>
-            <div className="grid grid-3">
+            <div className="grid grid-3 words">
               {subtopic.words.map((w) => (
                 <VocabCard key={w.text} word={w} />
               ))}
@@ -136,15 +143,11 @@ export default function ExplorePage() {
 }
 
 function VocabCard({ word }) {
-  const isEmoji = /\p{Extended_Pictographic}/u.test(word.display);
   return (
-    <div className="card-sm" style={{ border: '2px solid var(--border)', textAlign: 'center' }}>
-      <div style={{ fontSize: isEmoji ? 56 : 44, fontWeight: isEmoji ? 400 : 800, color: isEmoji ? undefined : 'var(--primary)', lineHeight: 1 }}>
-        {word.display}
-      </div>
-      <div style={{ fontWeight: 700, fontSize: 18, marginTop: 8 }}>{word.text}</div>
-      <button className="btn btn-ghost btn-sm mt-8" onClick={() => speak(word.text)}>🔊 Nghe</button>
-    </div>
+    <button type="button" className="word-card" onClick={() => speak(word.text)} aria-label={`Nghe đọc: ${word.text}`}>
+      <Pic char={word.display} size={104} />
+      <span className="word">{word.text} <Volume2 size={20} aria-hidden="true" /></span>
+    </button>
   );
 }
 
@@ -181,21 +184,23 @@ function SubtopicQuiz({ subtopic, onFinish }) {
 
   if (done) {
     return (
-      <div className="card" style={{ textAlign: 'center' }}>
-        <div style={{ fontSize: 48 }}>{score === questions.length ? '🏆' : '🎉'}</div>
-        <h3>Bé làm đúng {score}/{questions.length} câu!</h3>
-        <p className="muted">Chủ đề "{subtopic.name}" đã được đánh dấu hoàn thành.</p>
+      <div className="card text-center">
+        <Pic char={score === questions.length ? '🏆' : '🎉'} size={112} />
+        <h3 className="mt-16">Bé làm đúng {score}/{questions.length} câu!</h3>
+        <p className="muted">Bé đã hoàn thành chủ đề {subtopic.name}.</p>
         <button className="btn btn-primary" onClick={onFinish}>Xong</button>
       </div>
     );
   }
 
   return (
-    <div className="card" style={{ textAlign: 'center' }}>
-      <div className="muted mb-8">Câu {step + 1}/{questions.length}</div>
-      <div style={{ fontSize: 72, marginBottom: 8 }}>{q.target.display}</div>
-      <button className="btn btn-ghost btn-sm mb-16" onClick={() => speak(q.target.text)}>🔊 Nghe lại</button>
-      <div className="grid grid-3">
+    <div className="card">
+      <div className="flex-between mb-16">
+        <strong>Câu {step + 1}/{questions.length}</strong>
+        <button className="btn btn-outline btn-sm" onClick={() => speak(q.target.text)}><Volume2 size={18} aria-hidden="true" /> Nghe đọc</button>
+      </div>
+      <div className="quiz-pic"><Pic char={q.target.display} size={160} /></div>
+      <div className="grid grid-options">
         {q.options.map((opt) => {
           const isPicked = picked === opt.text;
           const isCorrect = opt.text === q.target.text;
@@ -203,7 +208,7 @@ function SubtopicQuiz({ subtopic, onFinish }) {
           return (
             <button
               key={opt.text}
-              className={`btn btn-sm ${showResult ? (isCorrect ? 'btn-success' : 'btn-danger') : 'btn-outline'}`}
+              className={`btn ${showResult ? (isCorrect ? 'btn-success' : 'btn-danger') : 'btn-outline'}`}
               onClick={() => pick(opt)}
               disabled={!!picked}
             >

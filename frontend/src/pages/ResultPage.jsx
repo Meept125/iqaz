@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import Pic from '../components/Pic.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
 import ChildTopbar from '../components/ChildTopbar.jsx';
@@ -38,12 +39,12 @@ export default function ResultPage() {
   return (
     <div className="app-shell">
       <ChildTopbar child={child} />
-      <div className="container text-center" style={{ maxWidth: 520 }}>
-        <div style={{ fontSize: 64 }}>{passed ? '🎉' : '💪'}</div>
-        <h2>{passed ? 'Hoàn thành bài học!' : 'Cố gắng thêm nhé!'}</h2>
+      <div className="container text-center" style={{ maxWidth: 600 }}>
+        <Pic char={passed ? '🎉' : '💪'} size={128} />
+        <h1 className="mt-16 mb-24">{passed ? 'Hoàn thành bài học!' : 'Cố gắng thêm nhé!'}</h1>
 
         <div className="card">
-          <div className="grid grid-3 mb-16">
+          <div className="grid grid-stats mb-24">
             <Stat label="Điểm" value={`${Math.round(result.normalizedScore)}%`} />
             <Stat label="Độ chính xác" value={`${Math.round(result.accuracy)}%`} />
             <Stat label="XP nhận được" value={`+${result.xpEarned}`} />
@@ -51,11 +52,11 @@ export default function ResultPage() {
 
           {result.awardedAchievements?.length > 0 && (
             <div className="mb-16">
-              <div className="muted mb-8" style={{ fontWeight: 700 }}>🏆 Thành tựu mới</div>
+              <div className="label">Thành tựu mới</div>
               <div className="flex gap-8" style={{ flexWrap: 'wrap', justifyContent: 'center' }}>
                 {result.awardedAchievements.map((a) => (
                   <span key={a.code} className="badge">
-                    {ACH_LABELS[a.code]?.icon || '🏅'} {ACH_LABELS[a.code]?.name || a.code}
+                    <Pic char={ACH_LABELS[a.code]?.icon || '🏅'} size={22} /> {ACH_LABELS[a.code]?.name || a.code}
                   </span>
                 ))}
               </div>
@@ -64,7 +65,7 @@ export default function ResultPage() {
 
           {result.unlockedLessons?.length > 0 && (
             <div className="mb-16">
-              <div className="muted mb-8" style={{ fontWeight: 700 }}>🔓 Mở khóa bài học mới</div>
+              <div className="label">Mở khóa bài học mới</div>
               {result.unlockedLessons.map((l) => (
                 <div key={l.id} className="badge" style={{ marginBottom: 6 }}>{l.title}</div>
               ))}
@@ -83,9 +84,9 @@ export default function ResultPage() {
 
 function Stat({ label, value }) {
   return (
-    <div>
-      <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--primary)' }}>{value}</div>
-      <div className="muted" style={{ fontSize: 12 }}>{label}</div>
+    <div className="stat">
+      <strong>{value}</strong>
+      <span>{label}</span>
     </div>
   );
 }

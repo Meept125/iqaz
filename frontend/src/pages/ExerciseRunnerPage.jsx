@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { Lightbulb } from 'lucide-react';
+import Pic from '../components/Pic.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
 import QuestionRenderer from '../components/QuestionRenderer.jsx';
 import ChildTopbar from '../components/ChildTopbar.jsx';
+
+const DIFFICULTY = { EASY: 'Dễ', MEDIUM: 'Vừa', HARD: 'Khó' };
 
 export default function ExerciseRunnerPage() {
   const { id: attemptId } = useParams();
@@ -79,35 +83,35 @@ export default function ExerciseRunnerPage() {
   return (
     <div className="app-shell">
       <ChildTopbar child={child} />
-      <div className="container" style={{ maxWidth: 640 }}>
+      <div className="container" style={{ maxWidth: 760 }}>
         <div className="flex-between mb-8">
-          <span className="muted">Câu {progress.answered + 1}/{progress.total}</span>
-          <span className="badge">{question.difficulty}</span>
+          <strong>Câu {progress.answered + 1}/{progress.total}</strong>
+          <span className="badge">{DIFFICULTY[question.difficulty] || question.difficulty}</span>
         </div>
         <div className="progress-track mb-24">
           <div className="progress-fill" style={{ width: `${pct}%` }} />
         </div>
 
         <div className="card">
-          <h3 className="mt-0">{question.prompt}</h3>
+          <h2 className="question">{question.prompt}</h2>
           <QuestionRenderer question={question} value={answerValue} onChange={setAnswerValue} feedback={feedback} />
 
-          {hint && <div className="mt-16 badge">💡 {hint}</div>}
+          {hint && <div className="mt-16 notice hint"><Lightbulb size={20} aria-hidden="true" /> {hint}</div>}
 
           {feedback && (
-            <div className={`mt-16 ${feedback.isCorrect ? 'badge' : 'error-text'}`}>
-              {feedback.isCorrect ? '🎉 Chính xác!' : `Chưa đúng. (${Math.round(feedback.earnedScore)}/${feedback.maxScore} điểm)`}
+            <div role="status" className={`mt-16 notice ${feedback.isCorrect ? 'good' : 'bad'}`}>
+              {feedback.isCorrect ? <><Pic char="🎉" size={24} /> Chính xác!</> : `Chưa đúng. (${Math.round(feedback.earnedScore)}/${feedback.maxScore} điểm)`}
             </div>
           )}
 
           <div className="flex-between mt-24">
             <div>
               {question.hasHint && !feedback && (
-                <button className="btn btn-ghost btn-sm" onClick={handleRequestHint}>💡 Xem gợi ý</button>
+                <button className="btn btn-ghost btn-sm" onClick={handleRequestHint}><Lightbulb size={18} aria-hidden="true" /> Xem gợi ý</button>
               )}
             </div>
             {feedback ? (
-              <button className="btn btn-primary" onClick={loadNext}>Câu tiếp theo →</button>
+              <button className="btn btn-primary" onClick={loadNext}>Câu tiếp theo</button>
             ) : (
               <button className="btn btn-primary" disabled={busy || !answerValue} onClick={handleSubmitAnswer}>
                 {busy ? 'Đang chấm...' : 'Nộp đáp án'}

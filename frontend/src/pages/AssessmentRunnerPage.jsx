@@ -56,20 +56,20 @@ export default function AssessmentRunnerPage() {
   return (
     <div className="app-shell">
       <ChildTopbar child={child} />
-      <div className="container" style={{ maxWidth: 640 }}>
+      <div className="container tone-coral" style={{ maxWidth: 760 }}>
         <div className="flex-between mb-8">
-          <span className="muted">Câu {progress.answered + 1}/{progress.total}</span>
+          <strong>Câu {progress.answered + 1}/{progress.total}</strong>
         </div>
         <div className="progress-track mb-24">
           <div className="progress-fill" style={{ width: `${pct}%` }} />
         </div>
         <div className="card">
-          <h3 className="mt-0">{question.prompt}</h3>
+          <h2 className="question">{question.prompt}</h2>
           <QuestionRenderer question={question} value={answerValue} onChange={setAnswerValue} feedback={null} />
           <div className="flex-between mt-24">
             <div />
             <button className="btn btn-primary" disabled={busy || !answerValue} onClick={handleNext}>
-              {busy ? 'Đang lưu...' : 'Câu tiếp theo →'}
+              {busy ? 'Đang lưu...' : 'Câu tiếp theo'}
             </button>
           </div>
         </div>

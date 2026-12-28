@@ -36,7 +36,7 @@ export default function MyAssignmentsPage() {
     <div className="app-shell">
       <ChildTopbar child={child} />
       <div className="container">
-        <h2>📚 Bài tập được giao</h2>
+        <h1 className="mb-24">Bài tập được giao</h1>
         {error && <div className="error-text mb-16">{error}</div>}
 
         {assignments.length === 0 && (
@@ -45,10 +45,10 @@ export default function MyAssignmentsPage() {
 
         <div className="grid grid-3">
           {assignments.map((a) => (
-            <div key={a.id} className="card-sm" style={{ border: '2px solid var(--border)' }}>
-              <div style={{ fontWeight: 700 }}>{a.title}</div>
-              <div className="muted" style={{ fontSize: 12 }}>{a.className}</div>
-              {a.dueAt && <div className="muted" style={{ fontSize: 12 }}>Hạn: {new Date(a.dueAt).toLocaleDateString('vi-VN')}</div>}
+            <div key={a.id} className="card">
+              <h3 className="mt-0">{a.title}</h3>
+              <div className="muted" style={{ fontSize: 14 }}>{a.className}</div>
+              {a.dueAt && <div className="muted" style={{ fontSize: 14 }}>Hạn: {new Date(a.dueAt).toLocaleDateString('vi-VN')}</div>}
               <div className="mt-8">
                 <span className={`status-chip status-${a.status === 'COMPLETED' ? 'PUBLISHED' : 'DRAFT'}`}>{STATUS_LABEL[a.status]}</span>
                 {a.score != null && <span className="muted" style={{ marginLeft: 8 }}>{Math.round(a.score)}%</span>}

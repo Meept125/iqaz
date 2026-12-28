@@ -2,11 +2,11 @@ export default function AudioChoice({ content, value, onChange, feedback }) {
   const selected = value?.option_ids?.[0];
   return (
     <div>
-      <div className="card-sm mb-16" style={{ background: '#f8f9ff', textAlign: 'center' }}>
+      <div className="card-sm mb-16" style={{ textAlign: 'center' }}>
         {content.audio_url ? (
           <audio controls src={content.audio_url} />
         ) : (
-          <span className="muted">🔊 (Bản demo chưa có file âm thanh - hãy đọc gợi ý và chọn đáp án)</span>
+          <span className="muted">Câu này chưa có file âm thanh. Bé đọc gợi ý rồi chọn đáp án nhé.</span>
         )}
       </div>
       {content.options.map((opt) => {

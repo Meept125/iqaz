@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { Plus, Upload } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
 import TeacherTopbar from '../components/TeacherTopbar.jsx';
@@ -29,11 +30,7 @@ export default function TeacherDashboardPage() {
     <div className="app-shell">
       <TeacherTopbar activeTab={activeTab} />
       <div className="container">
-        <div className="page-banner mb-24">
-          <img src="/banner-hero.jpg" alt="IQAZ Kids - Phát triển tư duy" />
-        </div>
-
-        {message && <div className="badge mb-16">{message}</div>}
+        {message && <div className="notice good mb-16" role="status">{message}</div>}
         {error && <div className="error-text mb-16">{error}</div>}
 
         {activeTab === 'lop-hoc-cua-toi' ? (
@@ -49,7 +46,7 @@ export default function TeacherDashboardPage() {
 function ClassesPanel({ classes, token, onCreated, onError }) {
   const [name, setName] = useState('');
   const [grade, setGrade] = useState(1);
-  const [showForm, setShowForm] = useState(classes.length === 0);
+  const [showForm, setShowForm] = useState(false);
 
   async function create(e) {
     e.preventDefault();
@@ -64,20 +61,20 @@ function ClassesPanel({ classes, token, onCreated, onError }) {
 
   return (
     <div className="card">
-      <div className="flex-between">
-        <h3 className="mt-0">🏫 Lớp học của tôi</h3>
-        <button className="btn btn-outline btn-sm" onClick={() => setShowForm((s) => !s)}>+ Mở lớp mới</button>
+      <div className="section-head">
+        <h2 className="mt-0">Lớp học của tôi</h2>
+        <button className="btn btn-outline btn-sm" onClick={() => setShowForm((s) => !s)}><Plus size={18} aria-hidden="true" /> Mở lớp mới</button>
       </div>
 
       {classes.length === 0 && <p className="muted">Chưa có lớp nào. Mở một lớp để học sinh tham gia bằng mã lớp.</p>}
       <div className="flex-col gap-8">
         {classes.map((c) => (
-          <Link key={c.id} to={`/teacher/classes/${c.id}`} className="card-sm" style={{ border: '2px solid var(--border)', display: 'block' }}>
+          <Link key={c.id} to={`/teacher/classes/${c.id}`} className="card-sm" style={{ display: 'block' }}>
             <div className="flex-between">
               <div style={{ fontWeight: 700 }}>{c.name}</div>
-              <span className="badge">Mã: {c.join_code}</span>
+              <span className="badge">Mã lớp {c.join_code}</span>
             </div>
-            <div className="muted" style={{ fontSize: 13 }}>Lớp {c.grade ?? '-'} · {c.memberCount} học sinh</div>
+            <div className="muted" style={{ fontSize: 13 }}>Lớp {c.grade ?? '-'}, {c.memberCount} học sinh</div>
           </Link>
         ))}
       </div>
@@ -104,7 +101,7 @@ function ClassesPanel({ classes, token, onCreated, onError }) {
 function ExercisesPanel({ exercises, token, onCreated, onError }) {
   const [title, setTitle] = useState('');
   const [mode, setMode] = useState('PRACTICE');
-  const [showForm, setShowForm] = useState(exercises.length === 0);
+  const [showForm, setShowForm] = useState(false);
   const [uploading, setUploading] = useState(false);
   // Sau khi chọn file, chờ giáo viên xác nhận tên đề trước khi thực sự tạo (file Excel
   // không có sẵn tên đề; file JSON có thể tự có tên nhưng vẫn cho sửa lại).
@@ -172,14 +169,14 @@ function ExercisesPanel({ exercises, token, onCreated, onError }) {
 
   return (
     <div className="card">
-      <div className="flex-between">
-        <h3 className="mt-0">📝 Đề của tôi</h3>
+      <div className="section-head">
+        <h2 className="mt-0">Đề của tôi</h2>
         <div className="flex gap-8">
           <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer' }}>
-            📤 Tải đề từ file
+            <Upload size={18} aria-hidden="true" /> Tải đề từ file
             <input type="file" accept=".xlsx,.json,application/json" onChange={handleFileSelect} style={{ display: 'none' }} />
           </label>
-          <button className="btn btn-outline btn-sm" onClick={() => setShowForm((s) => !s)}>+ Up đề mới</button>
+          <button className="btn btn-outline btn-sm" onClick={() => setShowForm((s) => !s)}><Plus size={18} aria-hidden="true" /> Tạo đề mới</button>
         </div>
       </div>
 
@@ -192,16 +189,16 @@ function ExercisesPanel({ exercises, token, onCreated, onError }) {
       )}
       <div className="flex-col gap-8">
         {exercises.map((ex) => (
-          <Link key={ex.id} to={`/teacher/exercises/${ex.id}`} className="card-sm" style={{ border: '2px solid var(--border)', display: 'block' }}>
+          <Link key={ex.id} to={`/teacher/exercises/${ex.id}`} className="card-sm" style={{ display: 'block' }}>
             <div style={{ fontWeight: 700 }}>{ex.title}</div>
-            <div className="muted" style={{ fontSize: 13 }}>{ex.mode}</div>
+            <div className="muted" style={{ fontSize: 13 }}>{ex.mode === 'TEST' ? 'Kiểm tra' : 'Luyện tập'}</div>
           </Link>
         ))}
       </div>
 
       {pending && (
-        <div className="card-sm mt-16" style={{ border: '2px solid var(--primary)' }}>
-          <div style={{ fontWeight: 700 }}>📄 {pending.fileName}</div>
+        <div className="card-sm mt-16" style={{ borderColor: 'var(--primary)' }}>
+          <div style={{ fontWeight: 700 }}>{pending.fileName}</div>
           <p className="muted" style={{ fontSize: 13 }}>Đọc được {pending.questions.length} câu hỏi hợp lệ.</p>
           {pending.rowErrors.length > 0 && (
             <div className="error-text mb-8">
