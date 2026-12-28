@@ -1,0 +1,129 @@
+const express = require('express');
+const { z } = require('zod');
+const rateLimit = require('express-rate-limit');
+const { get, run } = require('../db');
+const { id } = require('../utils/id');
+const { hashPassword, verifyPassword } = require('../utils/password');
+const { signUserToken, signChildToken } = require('../utils/jwt');
+const asyncHandler = require('../utils/asyncHandler');
+const ApiError = require('../utils/ApiError');
+const { authUser } = require('../middleware/auth');
+
+const router = express.Router();
+
+// SEC-01: rate limit login to slow down credential stuffing.
+const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false });
+
+// Role picker on the profile creation flow: Học sinh (STUDENT) / Thầy giáo (TEACHER) / Phụ huynh (PARENT).
+// ADMIN/CONTENT_EDITOR are not selectable via public registration (seeded/created separately).
+const registerSchema = z
+  .object({
+    email: z.string().email().optional(),
+    phone: z.string().min(6).optional(),
+    password: z.string().min(8, 'Mật khẩu tối thiểu 8 ký tự'),
+    role: z.enum(['PARENT', 'STUDENT', 'TEACHER']).optional(),
+    // Required only when role = STUDENT: used to auto-create the child's own profile
+    // and skip straight to a child-scoped session (no separate "chọn hồ sơ trẻ" step needed).
+    nickname: z.string().min(1).max(40).optional(),
+    grade: z.number().int().min(0).max(12).optional(),
+  })
+  .refine((d) => d.email || d.phone, { message: 'Cần email hoặc số điện thoại' })
+  .refine((d) => d.role !== 'STUDENT' || !!d.nickname, {
+    message: 'Học sinh cần nhập biệt danh (nickname)',
+    path: ['nickname'],
+  });
+
+// FR-001: register by email/phone. FR-002: login/logout/refresh handled via short-lived JWT.
+router.post(
+  '/register',
+  asyncHandler(async (req, res) => {
+    const data = registerSchema.parse(req.body);
+    if (data.email && get('SELECT id FROM users WHERE email = ?', [data.email])) {
+      throw ApiError.conflict('Email đã được sử dụng');
+    }
+    if (data.phone && get('SELECT id FROM users WHERE phone = ?', [data.phone])) {
+      throw ApiError.conflict('Số điện thoại đã được sử dụng');
+    }
+    const passwordHash = await hashPassword(data.password);
+    const userId = id('usr');
+    const role = data.role || 'PARENT';
+    run('INSERT INTO users (id, email, phone, password_hash, role) VALUES (?,?,?,?,?)', [
+      userId,
+      data.email || null,
+      data.phone || null,
+      passwordHash,
+      role,
+    ]);
+    const user = get('SELECT id, email, phone, role, status FROM users WHERE id = ?', [userId]);
+    const token = signUserToken(user);
+
+    // STUDENT registers directly as their own child profile - no parent account needed,
+    // so we auto-create the profile (self-owned: parent_user_id = the student's own user id)
+    // and issue a child token immediately, same shape as POST /children/:id/select.
+    if (role === 'STUDENT') {
+      const childId = id('chd');
+      run('INSERT INTO child_profiles (id, parent_user_id, nickname, grade) VALUES (?,?,?,?)', [
+        childId,
+        userId,
+        data.nickname,
+        data.grade ?? null,
+      ]);
+      const child = get('SELECT * FROM child_profiles WHERE id = ?', [childId]);
+      const childToken = signChildToken({ childId: child.id, parentUserId: userId });
+      return res.status(201).json({ token, user, childToken, child });
+    }
+
+    res.status(201).json({ token, user });
+  })
+);
+
+const loginSchema = z
+  .object({
+    email: z.string().email().optional(),
+    phone: z.string().optional(),
+    password: z.string(),
+  })
+  .refine((d) => d.email || d.phone, { message: 'Cần email hoặc số điện thoại' });
+
+router.post(
+  '/login',
+  loginLimiter,
+  asyncHandler(async (req, res) => {
+    const data = loginSchema.parse(req.body);
+    const user = data.email
+      ? get('SELECT * FROM users WHERE email = ?', [data.email])
+      : get('SELECT * FROM users WHERE phone = ?', [data.phone]);
+    // UC-01 alt flow: generic error, never reveal whether the account exists.
+    const genericError = () => ApiError.unauthorized('Email/số điện thoại hoặc mật khẩu không đúng');
+    if (!user) throw genericError();
+    const ok = await verifyPassword(data.password, user.password_hash);
+    if (!ok) throw genericError();
+    if (user.status === 'LOCKED') throw ApiError.forbidden('Tài khoản đang bị khóa');
+    if (user.status !== 'ACTIVE') throw ApiError.forbidden('Tài khoản chưa được kích hoạt');
+    const token = signUserToken(user);
+    const publicUser = { id: user.id, email: user.email, phone: user.phone, role: user.role, status: user.status };
+
+    // A STUDENT logs in straight into their own (self-owned) child profile - skip
+    // the "chọn hồ sơ trẻ" step that PARENT accounts still go through.
+    if (user.role === 'STUDENT') {
+      const child = get('SELECT * FROM child_profiles WHERE parent_user_id = ? ORDER BY created_at ASC LIMIT 1', [user.id]);
+      if (child) {
+        const childToken = signChildToken({ childId: child.id, parentUserId: user.id });
+        return res.json({ token, user: publicUser, childToken, child });
+      }
+    }
+
+    res.json({ token, user: publicUser });
+  })
+);
+
+router.get(
+  '/me',
+  authUser,
+  asyncHandler(async (req, res) => {
+    const user = get('SELECT id, email, phone, role, status, created_at FROM users WHERE id = ?', [req.user.id]);
+    res.json({ user });
+  })
+);
+
+module.exports = router;

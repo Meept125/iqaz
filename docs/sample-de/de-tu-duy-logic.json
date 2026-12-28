@@ -1,0 +1,95 @@
+{
+  "title": "Đề ôn tập: Tư duy logic - Suy luận & sắp xếp",
+  "mode": "PRACTICE",
+  "questions": [
+    {
+      "type": "ORDERING",
+      "prompt": "Sắp xếp các số sau theo thứ tự tăng dần",
+      "content": {
+        "items": [
+          { "id": "i1", "text": "5" },
+          { "id": "i2", "text": "1" },
+          { "id": "i3", "text": "3" }
+        ]
+      },
+      "answer": { "ordered_item_ids": ["i2", "i3", "i1"] },
+      "difficulty": "EASY",
+      "maxScore": 1
+    },
+    {
+      "type": "ORDERING",
+      "prompt": "Sắp xếp các bước đánh răng theo đúng thứ tự",
+      "content": {
+        "items": [
+          { "id": "i1", "text": "Súc miệng lại bằng nước" },
+          { "id": "i2", "text": "Lấy kem đánh răng ra bàn chải" },
+          { "id": "i3", "text": "Chải răng trong 2 phút" }
+        ]
+      },
+      "answer": { "ordered_item_ids": ["i2", "i3", "i1"] },
+      "difficulty": "MEDIUM",
+      "maxScore": 1
+    },
+    {
+      "type": "MATCHING",
+      "prompt": "Nối con vật với tiếng kêu của nó",
+      "content": {
+        "left_items": [
+          { "id": "l1", "text": "Con chó" },
+          { "id": "l2", "text": "Con mèo" },
+          { "id": "l3", "text": "Con bò" }
+        ],
+        "right_items": [
+          { "id": "r1", "text": "Meo meo" },
+          { "id": "r2", "text": "Gâu gâu" },
+          { "id": "r3", "text": "Ụm bò" }
+        ]
+      },
+      "answer": {
+        "pairs": [
+          { "left_id": "l1", "right_id": "r2" },
+          { "left_id": "l2", "right_id": "r1" },
+          { "left_id": "l3", "right_id": "r3" }
+        ]
+      },
+      "difficulty": "EASY",
+      "maxScore": 1
+    },
+    {
+      "type": "MATCHING",
+      "prompt": "Nối hình với tên gọi của nó",
+      "content": {
+        "left_items": [
+          { "id": "l1", "text": "○" },
+          { "id": "l2", "text": "□" }
+        ],
+        "right_items": [
+          { "id": "r1", "text": "Hình tròn" },
+          { "id": "r2", "text": "Hình vuông" }
+        ]
+      },
+      "answer": {
+        "pairs": [
+          { "left_id": "l1", "right_id": "r1" },
+          { "left_id": "l2", "right_id": "r2" }
+        ]
+      },
+      "difficulty": "EASY",
+      "maxScore": 1
+    },
+    {
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "Nếu hôm nay là Thứ Hai, thì ngày mai là?",
+      "content": {
+        "options": [
+          { "id": "a", "text": "Chủ nhật" },
+          { "id": "b", "text": "Thứ Ba" },
+          { "id": "c", "text": "Thứ Tư" }
+        ]
+      },
+      "answer": { "correct_option_ids": ["b"] },
+      "difficulty": "MEDIUM",
+      "maxScore": 1
+    }
+  ]
+}

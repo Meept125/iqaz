@@ -1,0 +1,47 @@
+{
+  "title": "Đề ôn tập: Phép trừ trong phạm vi 20 (Lớp 2)",
+  "mode": "PRACTICE",
+  "questions": [
+    {
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "15 - 6 = ?",
+      "content": { "options": [{ "id": "a", "text": "8" }, { "id": "b", "text": "9" }, { "id": "c", "text": "10" }] },
+      "answer": { "correct_option_ids": ["b"] },
+      "difficulty": "EASY",
+      "maxScore": 1
+    },
+    {
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "18 - 9 = ?",
+      "content": { "options": [{ "id": "a", "text": "8" }, { "id": "b", "text": "9" }, { "id": "c", "text": "10" }] },
+      "answer": { "correct_option_ids": ["b"] },
+      "difficulty": "EASY",
+      "maxScore": 1
+    },
+    {
+      "type": "FILL_BLANK",
+      "prompt": "Điền số còn thiếu: 12 - 5 = ___",
+      "content": { "blanks": [{ "id": "b1" }] },
+      "answer": { "accepted_answers": [["7"]], "case_sensitive": false },
+      "difficulty": "MEDIUM",
+      "maxScore": 1,
+      "hintText": "Đếm lùi 5 từ số 12."
+    },
+    {
+      "type": "FILL_BLANK",
+      "prompt": "Điền số còn thiếu: 20 - 8 = ___",
+      "content": { "blanks": [{ "id": "b1" }] },
+      "answer": { "accepted_answers": [["12"]], "case_sensitive": false },
+      "difficulty": "MEDIUM",
+      "maxScore": 1
+    },
+    {
+      "type": "FILL_BLANK",
+      "prompt": "Điền số còn thiếu: 16 - 7 = ___",
+      "content": { "blanks": [{ "id": "b1" }] },
+      "answer": { "accepted_answers": [["9"]], "case_sensitive": false },
+      "difficulty": "HARD",
+      "maxScore": 1
+    }
+  ]
+}

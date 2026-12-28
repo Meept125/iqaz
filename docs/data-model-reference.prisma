@@ -1,0 +1,441 @@
+// IQAZ Kids - Prisma schema
+// Modeled after the SRS section 15 (Mo hinh du lieu de xuat).
+// Default datasource is SQLite for zero-setup local runs.
+// To switch to PostgreSQL: change provider below to "postgresql" and set DATABASE_URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Enums (stored as String in SQLite, validated in app layer) ----------
+// UserRole: PARENT | ADMIN | CONTENT_EDITOR
+// UserStatus: ACTIVE | LOCKED | DISABLED | PENDING
+// ContentStatus: DRAFT | IN_REVIEW | PUBLISHED | UNPUBLISHED | ARCHIVED
+// ProgressStatus: LOCKED | AVAILABLE | IN_PROGRESS | COMPLETED
+// AttemptStatus: CREATED | IN_PROGRESS | SUBMITTED | COMPLETED | ABANDONED | ERROR
+// Difficulty: EASY | MEDIUM | HARD
+// QuestionType: MULTIPLE_CHOICE | FILL_BLANK | MATCHING | ORDERING | IMAGE_CHOICE | AUDIO_CHOICE | WORD_SCRAMBLE
+
+model User {
+  id           String   @id @default(cuid())
+  email        String?  @unique
+  phone        String?  @unique
+  passwordHash String
+  role         String   @default("PARENT") // PARENT | ADMIN | CONTENT_EDITOR
+  status       String   @default("ACTIVE") // ACTIVE | LOCKED | DISABLED | PENDING
+  createdAt    DateTime @default(now())
+
+  children     ChildProfile[]
+  auditLogs    AuditLog[]
+  notifications Notification[]
+}
+
+model ChildProfile {
+  id            String   @id @default(cuid())
+  parentUserId  String
+  parent        User     @relation(fields: [parentUserId], references: [id], onDelete: Cascade)
+  nickname      String
+  birthYear     Int?
+  grade         Int?     // 0 = pre-reader, 1-5 = grade
+  avatar        String?
+  timezone      String   @default("Asia/Ho_Chi_Minh")
+
+  totalXp       Int      @default(0)
+  level         Int      @default(1)
+  currentStreak Int      @default(0)
+  bestStreak    Int      @default(0)
+  lastActiveDate String? // YYYY-MM-DD in child's timezone
+
+  createdAt     DateTime @default(now())
+
+  attempts          Attempt[]
+  lessonProgress    LessonProgress[]
+  skillProgress     SkillProgress[]
+  xpLedger          XpLedger[]
+  walletLedger      WalletLedger[]
+  achievements      ChildAchievement[]
+  assessmentAttempts AssessmentAttempt[]
+  recommendations   Recommendation[]
+  dailyChallenges   ChildDailyChallenge[]
+  notifications     Notification[]
+
+  @@index([parentUserId])
+}
+
+model World {
+  id       String  @id @default(cuid())
+  name     String
+  icon     String?
+  orderNo  Int     @default(0)
+  ageMin   Int?
+  ageMax   Int?
+  status   String  @default("PUBLISHED")
+
+  subjects Subject[]
+}
+
+model Subject {
+  id        String  @id @default(cuid())
+  worldId   String
+  world     World   @relation(fields: [worldId], references: [id], onDelete: Cascade)
+  name      String
+  gradeFrom Int?
+  gradeTo   Int?
+  orderNo   Int     @default(0)
+
+  courses Course[]
+  skills  Skill[]
+
+  @@index([worldId])
+}
+
+model Course {
+  id        String  @id @default(cuid())
+  subjectId String
+  subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  title     String
+  orderNo   Int     @default(0)
+
+  lessons Lesson[]
+
+  @@index([subjectId])
+}
+
+model Lesson {
+  id            String   @id @default(cuid())
+  courseId      String
+  course        Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title         String
+  objective     String?
+  minPassScore  Int      @default(70) // percent
+  version       Int      @default(1)
+  status        String   @default("DRAFT") // ContentStatus
+  orderNo       Int      @default(0)
+
+  exercises        Exercise[]
+  progress         LessonProgress[]
+  prerequisitesOf  LessonPrerequisite[] @relation("LessonPrereqLesson")
+  prerequisiteFor  LessonPrerequisite[] @relation("LessonPrereqRequires")
+
+  @@index([courseId])
+}
+
+model LessonPrerequisite {
+  id                  String @id @default(cuid())
+  lessonId            String
+  lesson              Lesson @relation("LessonPrereqLesson", fields: [lessonId], references: [id], onDelete: Cascade)
+  prerequisiteLessonId String
+  prerequisiteLesson  Lesson @relation("LessonPrereqRequires", fields: [prerequisiteLessonId], references: [id], onDelete: Cascade)
+  ruleType            String @default("MIN_SCORE") // MIN_SCORE | COMPLETION
+  minScore            Int    @default(70)
+
+  @@unique([lessonId, prerequisiteLessonId])
+}
+
+model Exercise {
+  id           String  @id @default(cuid())
+  lessonId     String
+  lesson       Lesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  title        String
+  mode         String  @default("PRACTICE") // PRACTICE | TIMED
+  timeLimitSec Int?
+  orderNo      Int     @default(0)
+  instantFeedback Boolean @default(true)
+
+  questions Question[]
+
+  @@index([lessonId])
+}
+
+model Skill {
+  id            String  @id @default(cuid())
+  code          String  @unique
+  name          String
+  subjectId     String?
+  subject       Subject? @relation(fields: [subjectId], references: [id])
+  parentSkillId String?
+
+  questionSkills QuestionSkill[]
+  skillProgress  SkillProgress[]
+}
+
+model Question {
+  id         String   @id @default(cuid())
+  exerciseId String?
+  exercise   Exercise? @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
+  type       String   // QuestionType
+  prompt     String
+  contentJson String  // JSON string - options/media per type (see docs)
+  answerJson  String  // JSON string - correct answer spec (server-only, never sent to client)
+  difficulty  String  @default("MEDIUM") // EASY | MEDIUM | HARD
+  version     Int      @default(1)
+  status      String   @default("DRAFT")
+  hintText    String?
+  maxScore    Int      @default(1)
+  createdAt   DateTime @default(now())
+
+  questionSkills QuestionSkill[]
+  answerAttempts AnswerAttempt[]
+  assessmentQuestions AssessmentQuestion[]
+
+  @@index([exerciseId])
+}
+
+model QuestionSkill {
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  skillId    String
+  skill      Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  weight     Float    @default(1)
+
+  @@id([questionId, skillId])
+}
+
+model Attempt {
+  id           String   @id @default(cuid())
+  childId      String
+  child        ChildProfile @relation(fields: [childId], references: [id], onDelete: Cascade)
+  targetType   String   // LESSON | EXERCISE
+  targetId     String   // exerciseId (MVP: one exercise per lesson-attempt flow)
+  status       String   @default("CREATED") // AttemptStatus
+  questionSnapshotJson String // JSON array of {questionId, version, maxScore} captured at start (BR-QE-07)
+
+  startedAt    DateTime @default(now())
+  submittedAt  DateTime?
+  completedAt  DateTime?
+
+  rawScore        Float?
+  normalizedScore Float?
+  accuracy        Float?
+  hintPenalty     Float?  @default(0)
+  timeBonus       Float?  @default(0)
+  xpEarned        Int?    @default(0)
+  isFirstCompletion Boolean @default(false)
+  hintsUsedTotal  Int     @default(0)
+
+  answers AnswerAttempt[]
+
+  @@index([childId])
+  @@index([targetId])
+}
+
+model AnswerAttempt {
+  id             String   @id @default(cuid())
+  attemptId      String
+  attempt        Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId     String
+  question       Question @relation(fields: [questionId], references: [id])
+  questionVersion Int
+  answerJson     String?
+  isCorrect      Boolean?
+  earnedScore    Float    @default(0)
+  maxScore       Float    @default(1)
+  timeMs         Int?
+  hintsUsed      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([attemptId, questionId])
+}
+
+model LessonProgress {
+  childId     String
+  child       ChildProfile @relation(fields: [childId], references: [id], onDelete: Cascade)
+  lessonId    String
+  lesson      Lesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  status      String  @default("LOCKED") // ProgressStatus
+  bestScore   Float?
+  latestScore Float?
+  completedAt DateTime?
+
+  @@id([childId, lessonId])
+}
+
+model SkillProgress {
+  childId          String
+  child            ChildProfile @relation(fields: [childId], references: [id], onDelete: Cascade)
+  skillId          String
+  skill            Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  samples          Int     @default(0)
+  attempts         Int     @default(0)
+  rollingAccuracy  Float   @default(0)
+  masteryLevel     String  @default("DEVELOPING") // internal label
+  lastPracticedAt  DateTime?
+
+  @@id([childId, skillId])
+}
+
+model XpLedger {
+  id             String   @id @default(cuid())
+  childId        String
+  child          ChildProfile @relation(fields: [childId], references: [id], onDelete: Cascade)
+  sourceType     String   // ATTEMPT | ACHIEVEMENT | DAILY_CHALLENGE | STREAK
+  sourceId       String
+  deltaXp        Int
+  idempotencyKey String   @unique
+  createdAt      DateTime @default(now())
+
+  @@index([childId])
+}
+
+model WalletLedger {
+  id         String   @id @default(cuid())
+  childId    String
+  child      ChildProfile @relation(fields: [childId], references: [id], onDelete: Cascade)
+  currency   String   @default("STAR") // STAR | COIN
+  delta      Int
+  sourceType String
+  sourceId   String
+  idempotencyKey String @unique
+  createdAt  DateTime @default(now())
+
+  @@index([childId])
+}
+
+model Achievement {
+  id            String  @id @default(cuid())
+  code          String  @unique
+  name          String
+  description   String?
+  conditionJson String  // JSON describing the rule (interpreted by gamification service)
+  repeatable    Boolean @default(false)
+
+  childAchievements ChildAchievement[]
+}
+
+model ChildAchievement {
+  childId       String
+  child         ChildProfile @relation(fields: [childId], references: [id], onDelete: Cascade)
+  achievementId String
+  achievement   Achievement  @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  awardedAt     DateTime @default(now())
+  count         Int      @default(1)
+
+  @@id([childId, achievementId])
+}
+
+model DailyChallenge {
+  id             String   @id @default(cuid())
+  challengeDate  String   // YYYY-MM-DD
+  gradeBand      String   // e.g. "1-5", "PRE_READER"
+  configJson     String   // JSON: { questionIds: [...] }
+  createdAt      DateTime @default(now())
+
+  childChallenges ChildDailyChallenge[]
+
+  @@unique([challengeDate, gradeBand])
+}
+
+model ChildDailyChallenge {
+  childId          String
+  child            ChildProfile @relation(fields: [childId], references: [id], onDelete: Cascade)
+  dailyChallengeId String
+  dailyChallenge   DailyChallenge @relation(fields: [dailyChallengeId], references: [id], onDelete: Cascade)
+  completedAt      DateTime?
+  rewardedAt       DateTime?
+
+  @@id([childId, dailyChallengeId])
+}
+
+model AssessmentTest {
+  id             String   @id @default(cuid())
+  ageBand        String   // "2-5" | "6-10" | "11-14" | "15-17" | "18+"
+  version        Int      @default(1)
+  title          String
+  status         String   @default("PUBLISHED")
+  totalQuestions Int      @default(25)
+
+  assessmentQuestions AssessmentQuestion[]
+  attempts            AssessmentAttempt[]
+}
+
+model AssessmentQuestion {
+  id                  String   @id @default(cuid())
+  assessmentId        String
+  assessment          AssessmentTest @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  questionId          String
+  question            Question @relation(fields: [questionId], references: [id])
+  orderNo             Int      @default(0)
+  dimensionWeightsJson String  // JSON: { "LOGIC": 0.5, "VERBAL": 0.5 }
+
+  @@unique([assessmentId, questionId])
+}
+
+model AssessmentAttempt {
+  id           String   @id @default(cuid())
+  childId      String
+  child        ChildProfile @relation(fields: [childId], references: [id], onDelete: Cascade)
+  assessmentId String
+  assessment   AssessmentTest @relation(fields: [assessmentId], references: [id])
+  version      Int
+  status       String   @default("CREATED") // AttemptStatus
+  resultJson   String?  // computed dimension scores + labels
+  startedAt    DateTime @default(now())
+  submittedAt  DateTime?
+  completedAt  DateTime?
+
+  answers AssessmentAnswer[]
+
+  @@index([childId])
+}
+
+model AssessmentAnswer {
+  id                  String   @id @default(cuid())
+  assessmentAttemptId String
+  assessmentAttempt   AssessmentAttempt @relation(fields: [assessmentAttemptId], references: [id], onDelete: Cascade)
+  questionId          String
+  answerJson          String?
+  isCorrect           Boolean?
+  updatedAt           DateTime @updatedAt
+
+  @@unique([assessmentAttemptId, questionId])
+}
+
+model Recommendation {
+  id         String   @id @default(cuid())
+  childId    String
+  child      ChildProfile @relation(fields: [childId], references: [id], onDelete: Cascade)
+  targetType String   // LESSON | SKILL_REVIEW
+  targetId   String
+  reasonCode String   // WEAKNESS | RECENCY | CURRICULUM_NEED | ENGAGEMENT
+  score      Float
+  expiresAt  DateTime?
+  createdAt  DateTime @default(now())
+
+  @@index([childId])
+}
+
+model Notification {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  childId    String?
+  child      ChildProfile? @relation(fields: [childId], references: [id], onDelete: Cascade)
+  type       String   // ACHIEVEMENT | STREAK | LESSON_UNLOCK
+  payloadJson String
+  readAt     DateTime?
+  createdAt  DateTime @default(now())
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorUserId  String?
+  actor        User?    @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  action       String
+  entityType   String
+  entityId     String
+  beforeJson   String?
+  afterJson    String?
+  createdAt    DateTime @default(now())
+}
+
+model LevelThreshold {
+  level      Int    @id
+  minXp      Int
+  unlockHint String?
+}

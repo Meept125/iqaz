@@ -1,0 +1,59 @@
+{
+  "title": "Đề ôn tập: Từ vựng & chính tả Tiếng Việt (Lớp 1-2)",
+  "mode": "PRACTICE",
+  "questions": [
+    {
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "Từ nào là một loài động vật: Bàn, Mèo, Ghế, Cửa",
+      "content": {
+        "options": [
+          { "id": "a", "text": "Bàn" },
+          { "id": "b", "text": "Mèo" },
+          { "id": "c", "text": "Ghế" },
+          { "id": "d", "text": "Cửa" }
+        ]
+      },
+      "answer": { "correct_option_ids": ["b"] },
+      "difficulty": "EASY",
+      "maxScore": 1
+    },
+    {
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "Từ trái nghĩa với \"To\" là?",
+      "content": {
+        "options": [
+          { "id": "a", "text": "Nhỏ" },
+          { "id": "b", "text": "Cao" },
+          { "id": "c", "text": "Dài" }
+        ]
+      },
+      "answer": { "correct_option_ids": ["a"] },
+      "difficulty": "EASY",
+      "maxScore": 1
+    },
+    {
+      "type": "WORD_SCRAMBLE",
+      "prompt": "Sắp xếp các chữ cái thành một từ có nghĩa",
+      "content": { "letters": ["C", "Á"], "hint": "Sống dưới nước, có vảy và bơi bằng vây" },
+      "answer": { "normalized_word": "cá" },
+      "difficulty": "EASY",
+      "maxScore": 1
+    },
+    {
+      "type": "WORD_SCRAMBLE",
+      "prompt": "Sắp xếp các chữ cái thành một từ có nghĩa",
+      "content": { "letters": ["H", "O", "A"], "hint": "Có nhiều màu sắc, thường nở trong vườn" },
+      "answer": { "normalized_word": "hoa" },
+      "difficulty": "MEDIUM",
+      "maxScore": 1
+    },
+    {
+      "type": "WORD_SCRAMBLE",
+      "prompt": "Sắp xếp các chữ cái thành một từ có nghĩa",
+      "content": { "letters": ["B", "À", "N"], "hint": "Đồ vật để ngồi học và viết bài" },
+      "answer": { "normalized_word": "bàn" },
+      "difficulty": "MEDIUM",
+      "maxScore": 1
+    }
+  ]
+}

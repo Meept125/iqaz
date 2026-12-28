@@ -1,0 +1,49 @@
+{
+  "title": "Đề ôn tập: Phép cộng trong phạm vi 10 (Lớp 1)",
+  "mode": "PRACTICE",
+  "questions": [
+    {
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "3 + 4 = ?",
+      "content": { "options": [{ "id": "a", "text": "6" }, { "id": "b", "text": "7" }, { "id": "c", "text": "8" }] },
+      "answer": { "correct_option_ids": ["b"] },
+      "difficulty": "EASY",
+      "maxScore": 1,
+      "hintText": "Đếm thêm 4 từ số 3."
+    },
+    {
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "5 + 5 = ?",
+      "content": { "options": [{ "id": "a", "text": "9" }, { "id": "b", "text": "10" }, { "id": "c", "text": "11" }] },
+      "answer": { "correct_option_ids": ["b"] },
+      "difficulty": "EASY",
+      "maxScore": 1,
+      "hintText": "Hai số bằng nhau cộng lại."
+    },
+    {
+      "type": "FILL_BLANK",
+      "prompt": "Điền số còn thiếu: 6 + 2 = ___",
+      "content": { "blanks": [{ "id": "b1" }] },
+      "answer": { "accepted_answers": [["8"]], "case_sensitive": false },
+      "difficulty": "EASY",
+      "maxScore": 1,
+      "hintText": "Đếm thêm 2 từ số 6."
+    },
+    {
+      "type": "FILL_BLANK",
+      "prompt": "Điền số còn thiếu: 4 + 4 = ___",
+      "content": { "blanks": [{ "id": "b1" }] },
+      "answer": { "accepted_answers": [["8"]], "case_sensitive": false },
+      "difficulty": "MEDIUM",
+      "maxScore": 1
+    },
+    {
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "7 + 3 = ?",
+      "content": { "options": [{ "id": "a", "text": "9" }, { "id": "b", "text": "10" }, { "id": "c", "text": "11" }] },
+      "answer": { "correct_option_ids": ["b"] },
+      "difficulty": "MEDIUM",
+      "maxScore": 1
+    }
+  ]
+}
