@@ -91,7 +91,7 @@ Yêu cầu: Node.js >= 22.5 (để có module `node:sqlite`). Kiểm tra: `node 
 cd backend
 npm install
 cp .env.example .env      # chỉnh sửa nếu cần (JWT secret, PORT, CORS_ORIGIN...)
-npm run seed               # tạo CSDL SQLite + dữ liệu mẫu (3 môn học, 1 IQ test, tài khoản demo)
+npm run seed:all           # tạo CSDL SQLite + dữ liệu mẫu (môn học, đề lớp 1-5, đề IQ, tài khoản demo)
 npm run dev                 # http://localhost:4000
 ```
 
@@ -119,6 +119,18 @@ Mở `http://localhost:5173`, đăng nhập bằng tài khoản demo ở trên.
   xem tiến độ, xem báo cáo phụ huynh (menu "Báo cáo phụ huynh").
 - Vào bằng tài khoản `admin@...` → vào thẳng trang Admin → "Quản lý nội dung" để tạo/publish
   World/Subject/Course/Lesson/Exercise/Question mới.
+
+### Đưa lên mạng bằng Render (một link duy nhất)
+
+Repo có sẵn `render.yaml`: Render build frontend, tạo dữ liệu mẫu, rồi backend phục vụ cả giao diện
+lẫn API tại cùng một địa chỉ.
+
+1. Mở https://render.com/deploy?repo=https://github.com/Meept125/iqaz và đăng nhập bằng GitHub.
+2. Điền `ADMIN_PASSWORD` (mật khẩu riêng cho tài khoản admin, thay cho `Admin@123`), rồi bấm deploy.
+3. Chờ build xong, mở link `https://<tên-dịch-vụ>.onrender.com`.
+
+Gói miễn phí tự ngủ sau 15 phút không có người dùng, nên lần mở đầu sẽ chậm. Mỗi lần ngủ, khởi động
+lại hoặc deploy lại, dữ liệu mới nhập và file đã tải lên sẽ mất, app quay về dữ liệu mẫu.
 
 ### Chuyển sang PostgreSQL (khi cần lên production)
 

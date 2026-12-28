@@ -1,6 +1,7 @@
 // Seeds demo content: level thresholds, achievements, 3 subjects with lessons
 // covering >=5 question types, one IQ assessment, and demo accounts.
 // Safe to re-run: it checks for existing rows before inserting.
+require('../config/env'); // nạp backend/.env (ADMIN_PASSWORD)
 const { get, run } = require('../db');
 const { id } = require('../utils/id');
 const { hashPassword } = require('../utils/password');
@@ -10,6 +11,11 @@ const classroom = require('../services/classroom');
 const SYSTEM_ACTOR = null; // seed actions are not attributed to a real admin user
 
 async function main() {
+  // Mật khẩu demo nằm công khai trong README nên khi đưa lên mạng phải đặt mật khẩu admin riêng.
+  if (process.env.RENDER && !process.env.ADMIN_PASSWORD) {
+    throw new Error('Thiếu biến môi trường ADMIN_PASSWORD');
+  }
+
   if (get('SELECT id FROM users LIMIT 1')) {
     console.log('Seed skipped: data already present.');
     return;
@@ -44,7 +50,7 @@ async function main() {
   admin.createAchievement(SYSTEM_ACTOR, { code: 'ACH_NO_HINT', name: 'Tự lực', description: '10 exercise liên tiếp không dùng hint.', condition: { type: 'NO_HINT_STREAK', count: 10 } });
 
   // ---------- Demo accounts ----------
-  const adminPass = await hashPassword('Admin@123');
+  const adminPass = await hashPassword(process.env.ADMIN_PASSWORD || 'Admin@123');
   const adminId = id('usr');
   run('INSERT INTO users (id, email, password_hash, role) VALUES (?,?,?,?)', [adminId, 'admin@iqazkids.dev', adminPass, 'ADMIN']);
 
@@ -369,7 +375,7 @@ async function main() {
   });
 
   console.log('Seed complete.');
-  console.log('Admin login:   admin@iqazkids.dev / Admin@123');
+  console.log(`Admin login:   admin@iqazkids.dev / ${process.env.ADMIN_PASSWORD ? '(ADMIN_PASSWORD)' : 'Admin@123'}`);
   console.log('Parent login:  parent@iqazkids.dev / Parent@123 (child: Bo)');
   console.log('Teacher login: teacher@iqazkids.dev / Teacher@123 (lớp "Lớp Toán 2A", mã tham gia: DEMO01)');
   console.log('Student login: student@iqazkids.dev / Student@123 (đã tham gia lớp demo, có 1 bài tập chờ làm)');

@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
 const path = require('path');
+const fs = require('fs');
 const env = require('./config/env');
 require('./db'); // ensures schema is applied before routes are wired
 
@@ -17,15 +18,27 @@ const uploadsRoutes = require('./routes/uploads');
 
 const app = express();
 
+// Trên Render, app nằm sau reverse proxy HTTPS: cần tin header X-Forwarded-Proto để URL ảnh/âm
+// thanh tải lên (routes/uploads.js) là https.
+if (process.env.RENDER) app.set('trust proxy', 1);
+
+function isSameOrigin(req, origin) {
+  try {
+    return new URL(origin).host === req.get('host');
+  } catch {
+    return false;
+  }
+}
+
 app.use(
-  cors({
-    origin(origin, callback) {
-      // Allow same-origin/non-browser requests (no Origin header) and any configured dev origin.
-      if (!origin || env.corsOrigins.includes(origin) || env.corsOrigins.includes('*')) {
-        return callback(null, true);
-      }
-      return callback(new Error(`Origin not allowed by CORS: ${origin}`));
-    },
+  cors((req, callback) => {
+    // Allow non-browser requests (no Origin header), the frontend served by this same server,
+    // and any configured dev origin.
+    const origin = req.get('origin');
+    if (!origin || isSameOrigin(req, origin) || env.corsOrigins.includes(origin) || env.corsOrigins.includes('*')) {
+      return callback(null, { origin: true });
+    }
+    return callback(new Error(`Origin not allowed by CORS: ${origin}`));
   })
 );
 app.use(express.json({ limit: '1mb' }));
@@ -44,6 +57,14 @@ app.use('/api', assessmentsRoutes); // /api/assessments, /api/assessment-attempt
 app.use('/api/admin', adminRoutes);
 app.use('/api', classroomRoutes); // /api/teacher/*, /api/student/* (Classroom: classes, "đề", assignments)
 app.use('/api', uploadsRoutes); // /api/teacher/uploads/image
+
+// Khi frontend đã được build (frontend/dist), phục vụ luôn tại đây để chỉ cần một địa chỉ web.
+// Các đường dẫn của React Router (vd /home, /teacher) đều trả về index.html.
+const frontendDist = path.join(__dirname, '..', '..', 'frontend', 'dist');
+if (fs.existsSync(path.join(frontendDist, 'index.html'))) {
+  app.use(express.static(frontendDist));
+  app.get(/^\/(?!api(\/|$)|uploads(\/|$)|assets(\/|$))/, (req, res) => res.sendFile(path.join(frontendDist, 'index.html')));
+}
 
 app.use(notFoundHandler);
 app.use(errorHandler);

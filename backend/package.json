@@ -12,6 +12,7 @@
     "dev": "node src/index.js",
     "start": "node src/index.js",
     "seed": "node src/db/seed.js",
+    "seed:all": "node src/db/seed.js && node src/db/seedGradeContent.js && node src/db/seedIQTests.js",
     "setup": "npm run seed"
   },
   "dependencies": {

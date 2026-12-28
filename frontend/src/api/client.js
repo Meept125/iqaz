@@ -1,4 +1,5 @@
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+// Bản build được backend phục vụ cùng địa chỉ nên mặc định gọi /api; khi dev thì gọi localhost:4000.
+const BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'http://localhost:4000/api');
 
 class ApiRequestError extends Error {
   constructor(status, code, message, details) {

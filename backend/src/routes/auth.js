@@ -12,7 +12,15 @@ const { authUser } = require('../middleware/auth');
 const router = express.Router();
 
 // SEC-01: rate limit login to slow down credential stuffing.
-const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false });
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  // Trên Render, lấy IP thật của người dùng do Cloudflare gắn vào, tránh việc mọi người dùng chung
+  // một giới hạn đăng nhập vì cùng đi qua một proxy.
+  keyGenerator: (req) => (process.env.RENDER && req.get('cf-connecting-ip')) || req.ip,
+});
 
 // Role picker on the profile creation flow: Học sinh (STUDENT) / Thầy giáo (TEACHER) / Phụ huynh (PARENT).
 // ADMIN/CONTENT_EDITOR are not selectable via public registration (seeded/created separately).

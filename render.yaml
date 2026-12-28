@@ -1,0 +1,25 @@
+# Cấu hình Render Blueprint: một web service miễn phí chạy cả backend lẫn frontend.
+services:
+  - type: web
+    name: iqaz-kids
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: >-
+      npm ci --include=dev --prefix frontend &&
+      npm run build --prefix frontend &&
+      npm ci --prefix backend &&
+      rm -rf backend/data &&
+      npm run seed:all --prefix backend
+    startCommand: npm start --prefix backend
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.24.0
+      - key: ADMIN_PASSWORD
+        sync: false # Render sẽ hỏi khi tạo dịch vụ
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: CHILD_TOKEN_SECRET
+        generateValue: true
